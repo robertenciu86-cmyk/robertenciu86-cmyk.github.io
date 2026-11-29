@@ -1,8 +1,12 @@
 {
   "lastmod": {
-    "/": "2026-11-26",
-    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-09-2000-2002640636052/": "2026-09-30",
-    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-23-2000-2002640715289/": "2026-09-30",
+    "/": "2026-11-29",
+    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-08-2000-2005594227323/": "2026-11-29",
+    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-09-2000-2002640636052/": "2026-11-29",
+    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-06-2000-2005594274464/": "2026-11-29",
+    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-20-2000-2005594276470/": "2026-11-29",
+    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-03-2000-2005594278476/": "2026-11-29",
+    "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-17-2000-2005594280482/": "2026-11-29",
     "/events/byob-comedy-peckham-2026-12-03-2000-2004064540990/": "2026-10-29",
     "/events/byob-comedy-peckham-2026-12-10-2000-2004064541993/": "2026-10-29",
     "/events/byob-comedy-peckham-2026-12-17-2000-2004064542996/": "2026-10-29",
@@ -12,7 +16,6 @@
     "/events/byob-comedy-peckham-2027-01-14-2000-2004064547008/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-21-2000-2004064548011/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-28-2000-2004064549014/": "2026-10-29",
-    "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-11-29-1800-2004552849534/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-06-1800-2004552850537/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-13-1800-2004552851540/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-20-1800-2004552852543/": "2026-11-08",
@@ -26,7 +29,6 @@
     "/events/is-it-lington-tuesday-comedy-2026-12-29-1930-2004667263750/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-05-1930-2004667264753/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-12-1930-2004667265756/": "2026-11-10",
-    "/events/islington-sunday-comedy-6pm-2026-11-29-1800-2004552776315/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-06-1800-2004552777318/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-13-1800-2004552778321/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-20-1800-2004552779324/": "2026-11-08",
@@ -41,13 +43,13 @@
     "/events/islington-sunday-comedy-8pm-2027-01-03-2000-2004552958861/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-10-2000-2004552959864/": "2026-11-08",
     "/hire-comedians-london/": "2026-06-15",
-    "/shows/": "2026-11-26",
-    "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-11-26",
-    "/shows/byob-comedy-peckham/": "2026-11-26",
-    "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-11-26",
-    "/shows/is-it-lington-tuesday-comedy/": "2026-11-26",
-    "/shows/islington-sunday-comedy-6pm/": "2026-11-26",
-    "/shows/islington-sunday-comedy-8pm/": "2026-11-26",
+    "/shows/": "2026-11-29",
+    "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-11-29",
+    "/shows/byob-comedy-peckham/": "2026-11-29",
+    "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-11-29",
+    "/shows/is-it-lington-tuesday-comedy/": "2026-11-29",
+    "/shows/islington-sunday-comedy-6pm/": "2026-11-29",
+    "/shows/islington-sunday-comedy-8pm/": "2026-11-29",
     "/stay-in-touch/": "2026-06-15"
   },
   "occurrences": {
@@ -8816,20 +8818,10 @@
         "subcategory_id": "5010",
         "summary": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
         "ticket_availability": {
-          "available_maximum_ticket_price": {
-            "currency": "GBP",
-            "display": "0.00 GBP",
-            "major_value": "0.00",
-            "value": 0
-          },
-          "available_minimum_ticket_price": {
-            "currency": "GBP",
-            "display": "0.00 GBP",
-            "major_value": "0.00",
-            "value": 0
-          },
-          "has_available_tickets": true,
-          "is_sold_out": false,
+          "available_maximum_ticket_price": null,
+          "available_minimum_ticket_price": null,
+          "has_available_tickets": false,
+          "is_sold_out": true,
           "maximum_ticket_price": {
             "currency": "GBP",
             "display": "0.00 GBP",
@@ -9015,7 +9007,7 @@
       },
       "last_seen": "2026-11-29",
       "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-23-2000-2002640715289/",
-      "status": "live"
+      "status": "expired"
     },
     "2003241050909": {
       "event": {
@@ -11400,7 +11392,7 @@
       },
       "last_seen": "2026-11-29",
       "path": "/events/islington-sunday-comedy-6pm-2026-11-29-1800-2004552776315/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552777318": {
       "event": {
@@ -12552,7 +12544,7 @@
       },
       "last_seen": "2026-11-29",
       "path": "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-11-29-1800-2004552849534/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552850537": {
       "event": {
@@ -13567,7 +13559,7 @@
         "capacity": 80,
         "capacity_is_custom": false,
         "category_id": "105",
-        "changed": "2026-11-08T21:53:19Z",
+        "changed": "2026-11-29T20:36:03Z",
         "created": "2026-11-08T21:53:19Z",
         "currency": "GBP",
         "description": {
@@ -13638,7 +13630,7 @@
           "timezone": "Europe/London",
           "utc": "2026-11-29T20:00:00Z"
         },
-        "status": "live",
+        "status": "started",
         "subcategory_id": "5010",
         "summary": "The best free Stand Up Comedy in London, every Sunday at 8pm at Brewhouse & Kitchen in Islington.",
         "ticket_availability": {
@@ -15789,6 +15781,691 @@
       },
       "last_seen": "2026-11-29",
       "path": "/events/is-it-lington-tuesday-comedy-2027-01-12-1930-2004667265756/",
+      "status": "live"
+    },
+    "2005594227323": {
+      "event": {
+        "capacity": 40,
+        "capacity_is_custom": false,
+        "category_id": "105",
+        "changed": "2026-11-29T16:41:18Z",
+        "created": "2026-11-29T16:41:18Z",
+        "currency": "GBP",
+        "description": {
+          "html": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+          "text": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show."
+        },
+        "end": {
+          "local": "2026-12-08T22:00:00",
+          "timezone": "Europe/London",
+          "utc": "2026-12-08T22:00:00Z"
+        },
+        "facebook_event_id": null,
+        "format_id": "6",
+        "has_paid_sales": false,
+        "hide_end_date": false,
+        "hide_start_date": false,
+        "id": "2005594227323",
+        "inventory_type": "limited",
+        "invite_only": false,
+        "is_externally_ticketed": false,
+        "is_free": true,
+        "is_locked": false,
+        "is_reserved_seating": false,
+        "is_series": true,
+        "is_series_parent": false,
+        "listed": true,
+        "locale": "en_US",
+        "logo": {
+          "aspect_ratio": "1.415",
+          "crop_mask": null,
+          "edge_color": "#f38747",
+          "edge_color_set": true,
+          "id": "1194741695",
+          "original": {
+            "height": 1448,
+            "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?auto=format%2Ccompress&q=75&sharp=10&s=0a6df5b69ea2eb4658a17fc15b5030b6",
+            "width": 2048
+          },
+          "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?crop=focalpoint&fit=crop&h=200&w=450&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=2a1f7f05bf13be66efd9485abc0baedd"
+        },
+        "logo_id": "1194741695",
+        "name": {
+          "html": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)",
+          "text": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)"
+        },
+        "online_event": false,
+        "organization_id": "1234539271983",
+        "organizer_id": "55764637993",
+        "privacy_setting": "unlocked",
+        "published": "2026-09-30T17:11:27Z",
+        "resource_uri": "https://www.eventbriteapi.com/v3/events/2005594227323/",
+        "series_id": "2002639799550",
+        "shareable": true,
+        "show_colors_in_seatmap_thumbnail": false,
+        "show_pick_a_seat": false,
+        "show_remaining": false,
+        "show_seatmap_thumbnail": false,
+        "source": "coyote",
+        "start": {
+          "local": "2026-12-08T20:00:00",
+          "timezone": "Europe/London",
+          "utc": "2026-12-08T20:00:00Z"
+        },
+        "status": "live",
+        "subcategory_id": "5010",
+        "summary": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+        "ticket_availability": {
+          "available_maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "available_minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "has_available_tickets": true,
+          "is_sold_out": false,
+          "maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "start_sales_date": null,
+          "waitlist_available": false
+        },
+        "tx_time_limit": 1200,
+        "url": "https://www.eventbrite.co.uk/e/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-tickets-2005594227323",
+        "venue": {
+          "address": {
+            "address_1": "33 New Oxford Street",
+            "address_2": "",
+            "city": "London",
+            "country": "GB",
+            "latitude": "51.5170517",
+            "localized_address_display": "33 New Oxford Street, London, WC1A 1BH",
+            "localized_area_display": "London",
+            "localized_multi_line_address_display": [
+              "33 New Oxford Street",
+              "London",
+              "WC1A 1BH"
+            ],
+            "longitude": "-0.1250194",
+            "postal_code": "WC1A 1BH",
+            "region": "England"
+          },
+          "age_restriction": null,
+          "capacity": null,
+          "id": "299652369",
+          "latitude": "51.5170517",
+          "longitude": "-0.1250194",
+          "name": "The Old Crown Public House",
+          "resource_uri": "https://www.eventbriteapi.com/v3/venues/299652369/"
+        },
+        "venue_id": "299652369",
+        "version": null
+      },
+      "last_seen": "2026-11-29",
+      "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-08-2000-2005594227323/",
+      "status": "live"
+    },
+    "2005594274464": {
+      "event": {
+        "capacity": 40,
+        "capacity_is_custom": false,
+        "category_id": "105",
+        "changed": "2026-11-29T16:47:11Z",
+        "created": "2026-11-29T16:47:11Z",
+        "currency": "GBP",
+        "description": {
+          "html": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+          "text": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show."
+        },
+        "end": {
+          "local": "2027-01-06T22:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-01-06T22:00:00Z"
+        },
+        "facebook_event_id": null,
+        "format_id": "6",
+        "has_paid_sales": false,
+        "hide_end_date": false,
+        "hide_start_date": false,
+        "id": "2005594274464",
+        "inventory_type": "limited",
+        "invite_only": false,
+        "is_externally_ticketed": false,
+        "is_free": true,
+        "is_locked": false,
+        "is_reserved_seating": false,
+        "is_series": true,
+        "is_series_parent": false,
+        "listed": true,
+        "locale": "en_US",
+        "logo": {
+          "aspect_ratio": "1.415",
+          "crop_mask": null,
+          "edge_color": "#f38747",
+          "edge_color_set": true,
+          "id": "1194741695",
+          "original": {
+            "height": 1448,
+            "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?auto=format%2Ccompress&q=75&sharp=10&s=0a6df5b69ea2eb4658a17fc15b5030b6",
+            "width": 2048
+          },
+          "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?crop=focalpoint&fit=crop&h=200&w=450&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=2a1f7f05bf13be66efd9485abc0baedd"
+        },
+        "logo_id": "1194741695",
+        "name": {
+          "html": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)",
+          "text": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)"
+        },
+        "online_event": false,
+        "organization_id": "1234539271983",
+        "organizer_id": "55764637993",
+        "privacy_setting": "unlocked",
+        "published": "2026-09-30T17:11:27Z",
+        "resource_uri": "https://www.eventbriteapi.com/v3/events/2005594274464/",
+        "series_id": "2002639799550",
+        "shareable": true,
+        "show_colors_in_seatmap_thumbnail": false,
+        "show_pick_a_seat": false,
+        "show_remaining": false,
+        "show_seatmap_thumbnail": false,
+        "source": "coyote",
+        "start": {
+          "local": "2027-01-06T20:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-01-06T20:00:00Z"
+        },
+        "status": "live",
+        "subcategory_id": "5010",
+        "summary": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+        "ticket_availability": {
+          "available_maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "available_minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "has_available_tickets": true,
+          "is_sold_out": false,
+          "maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "start_sales_date": null,
+          "waitlist_available": false
+        },
+        "tx_time_limit": 1200,
+        "url": "https://www.eventbrite.co.uk/e/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-tickets-2005594274464",
+        "venue": {
+          "address": {
+            "address_1": "33 New Oxford Street",
+            "address_2": "",
+            "city": "London",
+            "country": "GB",
+            "latitude": "51.5170517",
+            "localized_address_display": "33 New Oxford Street, London, WC1A 1BH",
+            "localized_area_display": "London",
+            "localized_multi_line_address_display": [
+              "33 New Oxford Street",
+              "London",
+              "WC1A 1BH"
+            ],
+            "longitude": "-0.1250194",
+            "postal_code": "WC1A 1BH",
+            "region": "England"
+          },
+          "age_restriction": null,
+          "capacity": null,
+          "id": "299652369",
+          "latitude": "51.5170517",
+          "longitude": "-0.1250194",
+          "name": "The Old Crown Public House",
+          "resource_uri": "https://www.eventbriteapi.com/v3/venues/299652369/"
+        },
+        "venue_id": "299652369",
+        "version": null
+      },
+      "last_seen": "2026-11-29",
+      "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-06-2000-2005594274464/",
+      "status": "live"
+    },
+    "2005594276470": {
+      "event": {
+        "capacity": 40,
+        "capacity_is_custom": false,
+        "category_id": "105",
+        "changed": "2026-11-29T16:47:11Z",
+        "created": "2026-11-29T16:47:11Z",
+        "currency": "GBP",
+        "description": {
+          "html": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+          "text": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show."
+        },
+        "end": {
+          "local": "2027-01-20T22:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-01-20T22:00:00Z"
+        },
+        "facebook_event_id": null,
+        "format_id": "6",
+        "has_paid_sales": false,
+        "hide_end_date": false,
+        "hide_start_date": false,
+        "id": "2005594276470",
+        "inventory_type": "limited",
+        "invite_only": false,
+        "is_externally_ticketed": false,
+        "is_free": true,
+        "is_locked": false,
+        "is_reserved_seating": false,
+        "is_series": true,
+        "is_series_parent": false,
+        "listed": true,
+        "locale": "en_US",
+        "logo": {
+          "aspect_ratio": "1.415",
+          "crop_mask": null,
+          "edge_color": "#f38747",
+          "edge_color_set": true,
+          "id": "1194741695",
+          "original": {
+            "height": 1448,
+            "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?auto=format%2Ccompress&q=75&sharp=10&s=0a6df5b69ea2eb4658a17fc15b5030b6",
+            "width": 2048
+          },
+          "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?crop=focalpoint&fit=crop&h=200&w=450&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=2a1f7f05bf13be66efd9485abc0baedd"
+        },
+        "logo_id": "1194741695",
+        "name": {
+          "html": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)",
+          "text": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)"
+        },
+        "online_event": false,
+        "organization_id": "1234539271983",
+        "organizer_id": "55764637993",
+        "privacy_setting": "unlocked",
+        "published": "2026-09-30T17:11:27Z",
+        "resource_uri": "https://www.eventbriteapi.com/v3/events/2005594276470/",
+        "series_id": "2002639799550",
+        "shareable": true,
+        "show_colors_in_seatmap_thumbnail": false,
+        "show_pick_a_seat": false,
+        "show_remaining": false,
+        "show_seatmap_thumbnail": false,
+        "source": "coyote",
+        "start": {
+          "local": "2027-01-20T20:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-01-20T20:00:00Z"
+        },
+        "status": "live",
+        "subcategory_id": "5010",
+        "summary": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+        "ticket_availability": {
+          "available_maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "available_minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "has_available_tickets": true,
+          "is_sold_out": false,
+          "maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "start_sales_date": null,
+          "waitlist_available": false
+        },
+        "tx_time_limit": 1200,
+        "url": "https://www.eventbrite.co.uk/e/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-tickets-2005594276470",
+        "venue": {
+          "address": {
+            "address_1": "33 New Oxford Street",
+            "address_2": "",
+            "city": "London",
+            "country": "GB",
+            "latitude": "51.5170517",
+            "localized_address_display": "33 New Oxford Street, London, WC1A 1BH",
+            "localized_area_display": "London",
+            "localized_multi_line_address_display": [
+              "33 New Oxford Street",
+              "London",
+              "WC1A 1BH"
+            ],
+            "longitude": "-0.1250194",
+            "postal_code": "WC1A 1BH",
+            "region": "England"
+          },
+          "age_restriction": null,
+          "capacity": null,
+          "id": "299652369",
+          "latitude": "51.5170517",
+          "longitude": "-0.1250194",
+          "name": "The Old Crown Public House",
+          "resource_uri": "https://www.eventbriteapi.com/v3/venues/299652369/"
+        },
+        "venue_id": "299652369",
+        "version": null
+      },
+      "last_seen": "2026-11-29",
+      "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-20-2000-2005594276470/",
+      "status": "live"
+    },
+    "2005594278476": {
+      "event": {
+        "capacity": 40,
+        "capacity_is_custom": false,
+        "category_id": "105",
+        "changed": "2026-11-29T16:47:11Z",
+        "created": "2026-11-29T16:47:11Z",
+        "currency": "GBP",
+        "description": {
+          "html": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+          "text": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show."
+        },
+        "end": {
+          "local": "2027-02-03T22:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-02-03T22:00:00Z"
+        },
+        "facebook_event_id": null,
+        "format_id": "6",
+        "has_paid_sales": false,
+        "hide_end_date": false,
+        "hide_start_date": false,
+        "id": "2005594278476",
+        "inventory_type": "limited",
+        "invite_only": false,
+        "is_externally_ticketed": false,
+        "is_free": true,
+        "is_locked": false,
+        "is_reserved_seating": false,
+        "is_series": true,
+        "is_series_parent": false,
+        "listed": true,
+        "locale": "en_US",
+        "logo": {
+          "aspect_ratio": "1.415",
+          "crop_mask": null,
+          "edge_color": "#f38747",
+          "edge_color_set": true,
+          "id": "1194741695",
+          "original": {
+            "height": 1448,
+            "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?auto=format%2Ccompress&q=75&sharp=10&s=0a6df5b69ea2eb4658a17fc15b5030b6",
+            "width": 2048
+          },
+          "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?crop=focalpoint&fit=crop&h=200&w=450&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=2a1f7f05bf13be66efd9485abc0baedd"
+        },
+        "logo_id": "1194741695",
+        "name": {
+          "html": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)",
+          "text": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)"
+        },
+        "online_event": false,
+        "organization_id": "1234539271983",
+        "organizer_id": "55764637993",
+        "privacy_setting": "unlocked",
+        "published": "2026-09-30T17:11:27Z",
+        "resource_uri": "https://www.eventbriteapi.com/v3/events/2005594278476/",
+        "series_id": "2002639799550",
+        "shareable": true,
+        "show_colors_in_seatmap_thumbnail": false,
+        "show_pick_a_seat": false,
+        "show_remaining": false,
+        "show_seatmap_thumbnail": false,
+        "source": "coyote",
+        "start": {
+          "local": "2027-02-03T20:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-02-03T20:00:00Z"
+        },
+        "status": "live",
+        "subcategory_id": "5010",
+        "summary": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+        "ticket_availability": {
+          "available_maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "available_minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "has_available_tickets": true,
+          "is_sold_out": false,
+          "maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "start_sales_date": null,
+          "waitlist_available": false
+        },
+        "tx_time_limit": 1200,
+        "url": "https://www.eventbrite.co.uk/e/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-tickets-2005594278476",
+        "venue": {
+          "address": {
+            "address_1": "33 New Oxford Street",
+            "address_2": "",
+            "city": "London",
+            "country": "GB",
+            "latitude": "51.5170517",
+            "localized_address_display": "33 New Oxford Street, London, WC1A 1BH",
+            "localized_area_display": "London",
+            "localized_multi_line_address_display": [
+              "33 New Oxford Street",
+              "London",
+              "WC1A 1BH"
+            ],
+            "longitude": "-0.1250194",
+            "postal_code": "WC1A 1BH",
+            "region": "England"
+          },
+          "age_restriction": null,
+          "capacity": null,
+          "id": "299652369",
+          "latitude": "51.5170517",
+          "longitude": "-0.1250194",
+          "name": "The Old Crown Public House",
+          "resource_uri": "https://www.eventbriteapi.com/v3/venues/299652369/"
+        },
+        "venue_id": "299652369",
+        "version": null
+      },
+      "last_seen": "2026-11-29",
+      "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-03-2000-2005594278476/",
+      "status": "live"
+    },
+    "2005594280482": {
+      "event": {
+        "capacity": 40,
+        "capacity_is_custom": false,
+        "category_id": "105",
+        "changed": "2026-11-29T16:47:11Z",
+        "created": "2026-11-29T16:47:11Z",
+        "currency": "GBP",
+        "description": {
+          "html": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+          "text": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show."
+        },
+        "end": {
+          "local": "2027-02-17T22:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-02-17T22:00:00Z"
+        },
+        "facebook_event_id": null,
+        "format_id": "6",
+        "has_paid_sales": false,
+        "hide_end_date": false,
+        "hide_start_date": false,
+        "id": "2005594280482",
+        "inventory_type": "limited",
+        "invite_only": false,
+        "is_externally_ticketed": false,
+        "is_free": true,
+        "is_locked": false,
+        "is_reserved_seating": false,
+        "is_series": true,
+        "is_series_parent": false,
+        "listed": true,
+        "locale": "en_US",
+        "logo": {
+          "aspect_ratio": "1.415",
+          "crop_mask": null,
+          "edge_color": "#f38747",
+          "edge_color_set": true,
+          "id": "1194741695",
+          "original": {
+            "height": 1448,
+            "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?auto=format%2Ccompress&q=75&sharp=10&s=0a6df5b69ea2eb4658a17fc15b5030b6",
+            "width": 2048
+          },
+          "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194741695%2F543747696447%2F1%2Foriginal.20260930-170210?crop=focalpoint&fit=crop&h=200&w=450&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=2a1f7f05bf13be66efd9485abc0baedd"
+        },
+        "logo_id": "1194741695",
+        "name": {
+          "html": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)",
+          "text": "Bear Hug Comedy: Free Live Stand-Up Comedy Night (Central London)"
+        },
+        "online_event": false,
+        "organization_id": "1234539271983",
+        "organizer_id": "55764637993",
+        "privacy_setting": "unlocked",
+        "published": "2026-09-30T17:11:27Z",
+        "resource_uri": "https://www.eventbriteapi.com/v3/events/2005594280482/",
+        "series_id": "2002639799550",
+        "shareable": true,
+        "show_colors_in_seatmap_thumbnail": false,
+        "show_pick_a_seat": false,
+        "show_remaining": false,
+        "show_seatmap_thumbnail": false,
+        "source": "coyote",
+        "start": {
+          "local": "2027-02-17T20:00:00",
+          "timezone": "Europe/London",
+          "utc": "2027-02-17T20:00:00Z"
+        },
+        "status": "live",
+        "subcategory_id": "5010",
+        "summary": "Looking for a hilarious mid-week night out in Central London? Join us for Bear Hug Comedy—a fast-paced, high-energy stand-up show.",
+        "ticket_availability": {
+          "available_maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "available_minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "has_available_tickets": true,
+          "is_sold_out": false,
+          "maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "start_sales_date": null,
+          "waitlist_available": false
+        },
+        "tx_time_limit": 1200,
+        "url": "https://www.eventbrite.co.uk/e/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-tickets-2005594280482",
+        "venue": {
+          "address": {
+            "address_1": "33 New Oxford Street",
+            "address_2": "",
+            "city": "London",
+            "country": "GB",
+            "latitude": "51.5170517",
+            "localized_address_display": "33 New Oxford Street, London, WC1A 1BH",
+            "localized_area_display": "London",
+            "localized_multi_line_address_display": [
+              "33 New Oxford Street",
+              "London",
+              "WC1A 1BH"
+            ],
+            "longitude": "-0.1250194",
+            "postal_code": "WC1A 1BH",
+            "region": "England"
+          },
+          "age_restriction": null,
+          "capacity": null,
+          "id": "299652369",
+          "latitude": "51.5170517",
+          "longitude": "-0.1250194",
+          "name": "The Old Crown Public House",
+          "resource_uri": "https://www.eventbriteapi.com/v3/venues/299652369/"
+        },
+        "venue_id": "299652369",
+        "version": null
+      },
+      "last_seen": "2026-11-29",
+      "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-17-2000-2005594280482/",
       "status": "live"
     }
   },
