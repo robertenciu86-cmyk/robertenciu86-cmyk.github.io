@@ -1,6 +1,6 @@
 {
   "lastmod": {
-    "/": "2026-12-04",
+    "/": "2026-12-06",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-08-2000-2005594227323/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2026-12-09-2000-2002640636052/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-06-2000-2005594274464/": "2026-11-29",
@@ -15,7 +15,6 @@
     "/events/byob-comedy-peckham-2027-01-14-2000-2004064547008/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-21-2000-2004064548011/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-28-2000-2004064549014/": "2026-10-29",
-    "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-06-1800-2004552850537/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-13-1800-2004552851540/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-20-1800-2004552852543/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-27-1800-2004552853546/": "2026-11-08",
@@ -27,7 +26,6 @@
     "/events/is-it-lington-tuesday-comedy-2026-12-29-1930-2004667263750/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-05-1930-2004667264753/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-12-1930-2004667265756/": "2026-11-10",
-    "/events/islington-sunday-comedy-6pm-2026-12-06-1800-2004552777318/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-13-1800-2004552778321/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-20-1800-2004552779324/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-27-1800-2004552780327/": "2026-11-08",
@@ -40,13 +38,13 @@
     "/events/islington-sunday-comedy-8pm-2027-01-03-2000-2004552958861/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-10-2000-2004552959864/": "2026-11-08",
     "/hire-comedians-london/": "2026-06-15",
-    "/shows/": "2026-12-04",
-    "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-12-04",
-    "/shows/byob-comedy-peckham/": "2026-12-04",
-    "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-12-04",
-    "/shows/is-it-lington-tuesday-comedy/": "2026-12-04",
-    "/shows/islington-sunday-comedy-6pm/": "2026-12-04",
-    "/shows/islington-sunday-comedy-8pm/": "2026-12-04",
+    "/shows/": "2026-12-06",
+    "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-12-06",
+    "/shows/byob-comedy-peckham/": "2026-12-06",
+    "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-12-06",
+    "/shows/is-it-lington-tuesday-comedy/": "2026-12-06",
+    "/shows/islington-sunday-comedy-6pm/": "2026-12-06",
+    "/shows/islington-sunday-comedy-8pm/": "2026-12-06",
     "/stay-in-touch/": "2026-06-15"
   },
   "occurrences": {
@@ -10754,7 +10752,7 @@
       },
       "last_seen": "2026-12-06",
       "path": "/events/islington-sunday-comedy-6pm-2026-12-06-1800-2004552777318/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552778321": {
       "event": {
@@ -11906,7 +11904,7 @@
       },
       "last_seen": "2026-12-06",
       "path": "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-06-1800-2004552850537/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552851540": {
       "event": {
@@ -12921,7 +12919,7 @@
         "capacity": 80,
         "capacity_is_custom": false,
         "category_id": "105",
-        "changed": "2026-11-08T21:53:19Z",
+        "changed": "2026-12-06T20:40:09Z",
         "created": "2026-11-08T21:53:19Z",
         "currency": "GBP",
         "description": {
@@ -12992,7 +12990,7 @@
           "timezone": "Europe/London",
           "utc": "2026-12-06T20:00:00Z"
         },
-        "status": "live",
+        "status": "started",
         "subcategory_id": "5010",
         "summary": "The best free Stand Up Comedy in London, every Sunday at 8pm at Brewhouse & Kitchen in Islington.",
         "ticket_availability": {
