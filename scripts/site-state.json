@@ -1,11 +1,10 @@
 {
   "lastmod": {
-    "/": "2026-12-09",
+    "/": "2026-12-10",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-06-2000-2005594274464/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-20-2000-2005594276470/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-03-2000-2005594278476/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-17-2000-2005594280482/": "2026-11-29",
-    "/events/byob-comedy-peckham-2026-12-10-2000-2004064541993/": "2026-10-29",
     "/events/byob-comedy-peckham-2026-12-17-2000-2004064542996/": "2026-10-29",
     "/events/byob-comedy-peckham-2026-12-24-2000-2004064543999/": "2026-10-29",
     "/events/byob-comedy-peckham-2026-12-31-2000-2004064545002/": "2026-10-29",
@@ -34,7 +33,7 @@
     "/events/islington-sunday-comedy-8pm-2027-01-03-2000-2004552958861/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-10-2000-2004552959864/": "2026-11-08",
     "/hire-comedians-london/": "2026-06-15",
-    "/shows/": "2026-12-09",
+    "/shows/": "2026-12-10",
     "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-12-10",
     "/shows/byob-comedy-peckham/": "2026-12-10",
     "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-12-10",
@@ -9053,7 +9052,7 @@
       },
       "last_seen": "2026-12-10",
       "path": "/events/byob-comedy-peckham-2026-12-10-2000-2004064541993/",
-      "status": "live"
+      "status": "expired"
     },
     "2004064542996": {
       "event": {
