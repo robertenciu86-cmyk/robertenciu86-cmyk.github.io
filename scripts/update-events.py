@@ -539,7 +539,7 @@ def layout(
                 <a href="/privacy/">Privacy</a>{cookie_settings_link()}
             </div>
         </div>
-        <div class="wrap footer-bottom">© {now.year} London Comedy Group <a href="/bcg/" title="Psst…" aria-label="Secret game" style="text-decoration:none;opacity:.55">🎭</a></div>
+        <div class="wrap footer-bottom">© {now.year} London Comedy Group <a href="/bcg/" title="Psst…" aria-label="Secret game" style="text-decoration:none;opacity:.55">🎭</a> <a href="/wild/" title="Something rustled…" aria-label="Another secret game" style="text-decoration:none;opacity:.55">🎤</a></div>
     </footer>
     {consent_banner()}
     <script src="/assets/site.js?v={asset_version()}" defer></script>
@@ -757,6 +757,7 @@ def render_comedians() -> str:
                 "Comedy clips watched online",
             ],
             "instagram": "https://www.instagram.com/robert_out_here_/",
+            "game": ("/wild/", "Play Wild Brendans 🎤"),
         },
         {
             "name": "Brendan Morris",
@@ -768,7 +769,7 @@ def render_comedians() -> str:
                 "Actor with a natural, spontaneous performance style",
             ],
             "instagram": "https://www.instagram.com/vagabondbrendan/",
-            "game": "/bcg/",
+            "game": ("/bcg/", "Play Catch Brendan 🎭"),
         },
     ]
     regulars = [
@@ -791,7 +792,7 @@ def render_comedians() -> str:
             <h3>{esc(runner["name"])}</h3>
             <p>{esc(runner["bio"])}</p>
             <ul>{"".join(f"<li>{esc(item)}</li>" for item in runner["highlights"])}</ul>
-            <a class="text-link" href="{esc(runner["instagram"])}" rel="noopener noreferrer" target="_blank">Follow on Instagram</a>{f'<br><a class="text-link" href="{esc(runner["game"])}">Play Catch Brendan 🎭</a>' if runner.get("game") else ""}
+            <a class="text-link" href="{esc(runner["instagram"])}" rel="noopener noreferrer" target="_blank">Follow on Instagram</a>{f'<br><a class="text-link" href="{esc(runner["game"][0])}">{esc(runner["game"][1])}</a>' if runner.get("game") else ""}
         </article>"""
         for runner in runners
     )

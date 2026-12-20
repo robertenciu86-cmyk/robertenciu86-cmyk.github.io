@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090811">
+    <title>Wild Brendans | London Comedy Group</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap">
+    <style>
+        :root {
+            --bg: #090811; --surface: #151222; --surface-2: #1f1931;
+            --text: #fffafc; --muted: #c9beca;
+            --pink: #ff3d8d; --blue: #7ce8ff; --gold: #ffd34d; --red: #ff5a6e;
+            --ink: #090811; --line: rgba(255,255,255,.14);
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; }
+        [hidden] { display: none !important; }
+        body {
+            min-height: 100vh; min-height: 100dvh;
+            background: var(--bg); color: var(--text);
+            font-family: "Bricolage Grotesque", system-ui, sans-serif; line-height: 1.4;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+        a { color: var(--blue); }
+        button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+        .game { width: min(100%, 520px, calc((100dvh - 300px) * 1.154)); min-width: min(100%, 300px); margin: 0 auto; padding: 10px 10px 24px; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-weight: 700; font-size: .9rem; }
+        .top a { padding: 8px 0; }
+        .top button { padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+        h1 { margin: 0 0 8px; font-size: 1.9rem; line-height: 1.05; }
+        h1 span { color: var(--pink); }
+
+        .screen { position: relative; border: 3px solid var(--surface-2); border-radius: 12px; overflow: hidden; background: #0c1420; }
+        canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; }
+        .meters { position: absolute; inset: 8px 8px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: .78rem; font-weight: 800; text-shadow: 0 1px 3px #000; }
+        .meter { height: 9px; margin-top: 2px; border-radius: 5px; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.4); overflow: hidden; }
+        .meter i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+        .meter.nerve i { background: var(--blue); }
+
+        .say { min-height: 5.1em; margin: 8px 0; padding: 10px 14px; background: var(--surface); border-left: 4px solid var(--pink); border-radius: 4px 12px 12px 4px; font-size: .98rem; }
+        .say strong { color: var(--gold); }
+
+        .pad { display: grid; grid-template: repeat(2, 58px) / repeat(3, 68px); justify-content: center; gap: 6px; user-select: none; -webkit-user-select: none; }
+        .pad button { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-size: 1.2rem; touch-action: none; }
+        .pad button:active { background: var(--pink); color: var(--ink); }
+        .pad [data-dir=up] { grid-area: 1 / 2; } .pad [data-dir=left] { grid-area: 2 / 1; }
+        .pad [data-dir=down] { grid-area: 2 / 2; } .pad [data-dir=right] { grid-area: 2 / 3; }
+
+        .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn, .moves button { min-height: 48px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-weight: 700; line-height: 1.2; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--pink); border-color: var(--pink); color: var(--ink); font-weight: 800; text-decoration: none; }
+        .btn.ghost { background: transparent; color: var(--text); border-color: var(--line); }
+        .moves .deal { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 800; }
+        .moves small { display: block; font-weight: 600; font-size: .75rem; opacity: .8; }
+        .moves button:disabled { opacity: .4; cursor: default; }
+
+        .shake-bar { position: relative; height: 36px; margin-bottom: 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+        .shake-bar i { position: absolute; inset-block: 0; background: var(--gold); opacity: .85; }
+        .shake-bar b { position: absolute; inset-block: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px #000; }
+        .shake .btn { width: 100%; min-height: 60px; font-size: 1.15rem; }
+
+        dialog { width: min(94vw, 460px); max-height: 92dvh; padding: 18px; overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+        dialog::backdrop { background: rgba(4,4,10,.8); }
+        dialog h2 { margin: 0 0 6px; } dialog p { margin: 0 0 12px; color: var(--muted); }
+        .lineup { display: grid; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+        .lineup button { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; width: 100%; padding: 6px 10px; text-align: left; background: var(--surface-2); border: 2px solid transparent; border-radius: 10px; }
+        .lineup button[aria-pressed=true] { border-color: var(--gold); }
+        .lineup button:disabled { cursor: default; color: var(--muted); }
+        .lineup canvas { width: 48px; height: 56px; }
+        .lineup small { display: block; color: var(--muted); }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .credit { margin: 14px 0 0; color: var(--muted); font-size: .78rem; text-align: center; }
+
+        /* Landscape phones: controls beside the screen */
+        @media (max-height: 520px) and (orientation: landscape) {
+            .game { width: min(100%, 860px); display: grid; grid-template-columns: minmax(0, calc((100dvh - 70px) * 1.154)) minmax(230px, 1fr); column-gap: 14px; }
+            .top { grid-column: 1 / -1; } h1, .credit { display: none; }
+            .say { margin-top: 0; min-height: 4em; }
+        }
+        @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <div class="top"><a href="/">← London Comedy Group</a><button type="button" id="open-lineup">Line-up <span id="count">0/7</span></button></div>
+        <h1>Wild <span>Brendans</span></h1>
+        <div class="screen">
+            <canvas id="screen" width="240" height="208" role="img" aria-label="A foggy London heath at night, seen from above"></canvas>
+            <div class="meters" id="meters" hidden>
+                <div>Laughs<div class="meter"><i id="laughs"></i></div></div>
+                <div>Robert's nerve<div class="meter nerve"><i id="nerve"></i></div></div>
+            </div>
+        </div>
+        <div>
+            <p class="say" id="say" role="status"></p>
+            <div class="pad" id="pad">
+                <button type="button" data-dir="up" aria-label="Walk up">▲</button>
+                <button type="button" data-dir="left" aria-label="Walk left">◀</button>
+                <button type="button" data-dir="down" aria-label="Walk down">▼</button>
+                <button type="button" data-dir="right" aria-label="Walk right">▶</button>
+            </div>
+            <div class="moves" id="moves" hidden></div>
+            <div class="shake" id="shake" hidden>
+                <div class="shake-bar" aria-hidden="true"><i id="zone"></i><b id="needle"></b></div>
+                <button class="btn" type="button" id="stop">Shake on it!</button>
+            </div>
+        </div>
+        <p class="credit">Arrow keys or WASD work too. Built with <a href="https://github.com/straker/kontra">Kontra.js</a>.</p>
+    </main>
+
+    <dialog id="lineup" aria-labelledby="lineup-title">
+        <h2 id="lineup-title">Tonight's line-up</h2>
+        <p>Tap a signed Brendan to make him your opener. He warms the crowd up once per gig.</p>
+        <ul class="lineup" id="lineup-list"></ul>
+        <div class="actions"><button class="btn" type="button" data-close>Back to the heath</button><button class="btn ghost" type="button" id="reset">Start over</button></div>
+    </dialog>
+
+    <dialog id="ending" aria-labelledby="ending-title">
+        <h2 id="ending-title">Seven Brendans. One bill.</h2>
+        <p>Robert has signed the lot. The show runs four hours, every act is Brendan, and somehow it's still free entry.</p>
+        <p>The real Robert and Brendan do this with other comedians too.</p>
+        <div class="actions"><a class="btn" href="/#shows">See real shows</a><a class="btn ghost" href="/bcg/">Play Catch Brendan</a><button class="btn ghost" type="button" data-close>Keep wandering</button></div>
+    </dialog>
+
+    <script src="/wild/kontra.min.js"></script>
+    <script src="/wild/game.js"></script>
+</body>
+</html>
