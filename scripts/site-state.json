@@ -1,17 +1,17 @@
 {
   "lastmod": {
-    "/": "2026-12-17",
+    "/": "2026-12-20",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-06-2000-2005594274464/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-01-20-2000-2005594276470/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-03-2000-2005594278476/": "2026-11-29",
     "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-17-2000-2005594280482/": "2026-11-29",
+    "/events/byob-an-evening-of-comedy-at-the-vif-2026-12-26-2000-2007447280856/": "2026-12-20",
     "/events/byob-comedy-peckham-2026-12-24-2000-2004064543999/": "2026-10-29",
     "/events/byob-comedy-peckham-2026-12-31-2000-2004064545002/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-07-2000-2004064546005/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-14-2000-2004064547008/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-21-2000-2004064548011/": "2026-10-29",
     "/events/byob-comedy-peckham-2027-01-28-2000-2004064549014/": "2026-10-29",
-    "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-20-1800-2004552852543/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-27-1800-2004552853546/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2027-01-03-1800-2004552854549/": "2026-11-08",
     "/events/free-comedy-every-sunday-at-6pm-in-north-london-2027-01-10-1800-2004552855552/": "2026-11-08",
@@ -19,22 +19,22 @@
     "/events/is-it-lington-tuesday-comedy-2026-12-29-1930-2004667263750/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-05-1930-2004667264753/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-12-1930-2004667265756/": "2026-11-10",
-    "/events/islington-sunday-comedy-6pm-2026-12-20-1800-2004552779324/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2026-12-27-1800-2004552780327/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2027-01-03-1800-2004552781330/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2027-01-10-1800-2004552782333/": "2026-11-08",
-    "/events/islington-sunday-comedy-8pm-2026-12-20-2000-2004552956855/": "2026-11-08",
+    "/events/islington-sunday-comedy-8pm-2026-12-20-2000-2004552956855/": "2026-12-20",
     "/events/islington-sunday-comedy-8pm-2026-12-27-2000-2004552957858/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-03-2000-2004552958861/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-10-2000-2004552959864/": "2026-11-08",
     "/hire-comedians-london/": "2026-06-15",
-    "/shows/": "2026-12-17",
-    "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-12-17",
-    "/shows/byob-comedy-peckham/": "2026-12-17",
-    "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-12-17",
-    "/shows/is-it-lington-tuesday-comedy/": "2026-12-17",
-    "/shows/islington-sunday-comedy-6pm/": "2026-12-17",
-    "/shows/islington-sunday-comedy-8pm/": "2026-12-17",
+    "/shows/": "2026-12-20",
+    "/shows/bear-hug-comedy-free-live-stand-up-comedy-night-central-london/": "2026-12-20",
+    "/shows/byob-an-evening-of-comedy-at-the-vif/": "2026-12-20",
+    "/shows/byob-comedy-peckham/": "2026-12-20",
+    "/shows/free-comedy-every-sunday-at-6pm-in-north-london/": "2026-12-20",
+    "/shows/is-it-lington-tuesday-comedy/": "2026-12-20",
+    "/shows/islington-sunday-comedy-6pm/": "2026-12-20",
+    "/shows/islington-sunday-comedy-8pm/": "2026-12-20",
     "/stay-in-touch/": "2026-06-15"
   },
   "occurrences": {
@@ -9472,7 +9472,7 @@
       },
       "last_seen": "2026-12-20",
       "path": "/events/islington-sunday-comedy-6pm-2026-12-20-1800-2004552779324/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552780327": {
       "event": {
@@ -10624,7 +10624,7 @@
       },
       "last_seen": "2026-12-20",
       "path": "/events/free-comedy-every-sunday-at-6pm-in-north-london-2026-12-20-1800-2004552852543/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552853546": {
       "event": {
@@ -11629,7 +11629,7 @@
         "capacity": 80,
         "capacity_is_custom": false,
         "category_id": "105",
-        "changed": "2026-11-08T21:53:19Z",
+        "changed": "2026-12-20T20:38:37Z",
         "created": "2026-11-08T21:53:19Z",
         "currency": "GBP",
         "description": {
@@ -11700,24 +11700,14 @@
           "timezone": "Europe/London",
           "utc": "2026-12-20T20:00:00Z"
         },
-        "status": "live",
+        "status": "started",
         "subcategory_id": "5010",
         "summary": "The best free Stand Up Comedy in London, every Sunday at 8pm at Brewhouse & Kitchen in Islington.",
         "ticket_availability": {
-          "available_maximum_ticket_price": {
-            "currency": "GBP",
-            "display": "0.00 GBP",
-            "major_value": "0.00",
-            "value": 0
-          },
-          "available_minimum_ticket_price": {
-            "currency": "GBP",
-            "display": "0.00 GBP",
-            "major_value": "0.00",
-            "value": 0
-          },
-          "has_available_tickets": true,
-          "is_sold_out": false,
+          "available_maximum_ticket_price": null,
+          "available_minimum_ticket_price": null,
+          "has_available_tickets": false,
+          "is_sold_out": true,
           "maximum_ticket_price": {
             "currency": "GBP",
             "display": "0.00 GBP",
@@ -14105,6 +14095,146 @@
       "last_seen": "2026-12-20",
       "path": "/events/bear-hug-comedy-free-live-stand-up-comedy-night-central-london-2027-02-17-2000-2005594280482/",
       "status": "live"
+    },
+    "2007447280856": {
+      "event": {
+        "capacity": 50,
+        "capacity_is_custom": false,
+        "category_id": "105",
+        "changed": "2026-12-20T15:12:58Z",
+        "created": "2026-12-20T15:08:01Z",
+        "currency": "GBP",
+        "description": {
+          "html": "Live Stand-up Comedy at Visualise It Cafe (VIC). Enjoy a night of laughs, great comedians and BYOB drinks in a unique creative space.",
+          "text": "Live Stand-up Comedy at Visualise It Cafe (VIC). Enjoy a night of laughs, great comedians and BYOB drinks in a unique creative space."
+        },
+        "end": {
+          "local": "2026-12-26T22:00:00",
+          "timezone": "Europe/London",
+          "utc": "2026-12-26T22:00:00Z"
+        },
+        "facebook_event_id": null,
+        "format_id": "6",
+        "has_paid_sales": false,
+        "hide_end_date": false,
+        "hide_start_date": false,
+        "id": "2007447280856",
+        "inventory_type": "limited",
+        "invite_only": false,
+        "is_externally_ticketed": false,
+        "is_free": true,
+        "is_locked": false,
+        "is_reserved_seating": false,
+        "is_series": false,
+        "is_series_parent": false,
+        "listed": true,
+        "locale": "en_US",
+        "logo": {
+          "aspect_ratio": "2",
+          "crop_mask": null,
+          "edge_color": "#ffde59",
+          "edge_color_set": true,
+          "id": "1200164686",
+          "original": {
+            "height": 940,
+            "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1200164686%2F543747696447%2F1%2Foriginal.20261220-151117?auto=format%2Ccompress&q=75&sharp=10&s=59bb2302b69f0a54badc2272c42d93e7",
+            "width": 1880
+          },
+          "url": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1200164686%2F543747696447%2F1%2Foriginal.20261220-151117?crop=focalpoint&fit=crop&h=200&w=450&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.343&fp-y=0.446&s=4f07b97537278eedabf5cf6f1152b886"
+        },
+        "logo_id": "1200164686",
+        "name": {
+          "html": "BYOB: An Evening of Comedy At The VIF",
+          "text": "BYOB: An Evening of Comedy At The VIF"
+        },
+        "online_event": false,
+        "organization_id": "1234539271983",
+        "organizer_id": "55764637993",
+        "privacy_setting": "unlocked",
+        "published": "2026-12-20T15:12:58Z",
+        "resource_uri": "https://www.eventbriteapi.com/v3/events/2007447280856/",
+        "shareable": true,
+        "show_colors_in_seatmap_thumbnail": false,
+        "show_pick_a_seat": false,
+        "show_remaining": false,
+        "show_seatmap_thumbnail": false,
+        "source": "coyote",
+        "start": {
+          "local": "2026-12-26T20:00:00",
+          "timezone": "Europe/London",
+          "utc": "2026-12-26T20:00:00Z"
+        },
+        "status": "live",
+        "subcategory_id": "5010",
+        "summary": "Live Stand-up Comedy at Visualise It Cafe (VIC). Enjoy a night of laughs, great comedians and BYOB drinks in a unique creative space.",
+        "ticket_availability": {
+          "available_maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "available_minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "has_available_tickets": true,
+          "is_sold_out": false,
+          "maximum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "minimum_ticket_price": {
+            "currency": "GBP",
+            "display": "0.00 GBP",
+            "major_value": "0.00",
+            "value": 0
+          },
+          "start_sales_date": {
+            "local": "2026-12-20T00:00:00",
+            "timezone": "Europe/London",
+            "utc": "2026-12-20T00:00:00Z"
+          },
+          "waitlist_available": false
+        },
+        "tx_time_limit": 1200,
+        "url": "https://www.eventbrite.co.uk/e/byob-an-evening-of-comedy-at-the-vif-tickets-2007447280856",
+        "venue": {
+          "address": {
+            "address_1": "210 Coldharbour Lane",
+            "address_2": "",
+            "city": "London",
+            "country": "GB",
+            "latitude": "51.4660197",
+            "localized_address_display": "210 Coldharbour Lane, London, SW9 8SA",
+            "localized_area_display": "London",
+            "localized_multi_line_address_display": [
+              "210 Coldharbour Lane",
+              "London",
+              "SW9 8SA"
+            ],
+            "longitude": "-0.1024109",
+            "postal_code": "SW9 8SA",
+            "region": "England"
+          },
+          "age_restriction": null,
+          "capacity": null,
+          "id": "300642000",
+          "latitude": "51.4660197",
+          "longitude": "-0.1024109",
+          "name": "VIF Art Café",
+          "resource_uri": "https://www.eventbriteapi.com/v3/venues/300642000/"
+        },
+        "venue_id": "300642000",
+        "version": null
+      },
+      "last_seen": "2026-12-20",
+      "path": "/events/byob-an-evening-of-comedy-at-the-vif-2026-12-26-2000-2007447280856/",
+      "status": "live"
     }
   },
   "series": {
@@ -14419,6 +14549,32 @@
       "summary": "Your favourite Islington based comedy night now has a special Friday show!",
       "title": "Is-It-Lington? | Special Friday Show",
       "venue_name": "Hoxley & Porter"
+    },
+    "2007447280856": {
+      "address": {
+        "address_1": "210 Coldharbour Lane",
+        "address_2": "",
+        "city": "London",
+        "country": "GB",
+        "latitude": "51.4660197",
+        "localized_address_display": "210 Coldharbour Lane, London, SW9 8SA",
+        "localized_area_display": "London",
+        "localized_multi_line_address_display": [
+          "210 Coldharbour Lane",
+          "London",
+          "SW9 8SA"
+        ],
+        "longitude": "-0.1024109",
+        "postal_code": "SW9 8SA",
+        "region": "England"
+      },
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1200164686%2F543747696447%2F1%2Foriginal.20261220-151117?auto=format%2Ccompress&q=75&sharp=10&s=59bb2302b69f0a54badc2272c42d93e7",
+      "last_seen": "2026-12-20",
+      "slug": "byob-an-evening-of-comedy-at-the-vif",
+      "source_title": "BYOB: An Evening of Comedy At The VIF",
+      "summary": "Live Stand-up Comedy at Visualise It Cafe (VIC). Enjoy a night of laughs, great comedians and BYOB drinks in a unique creative space.",
+      "title": "BYOB: An Evening of Comedy At The VIF",
+      "venue_name": "VIF Art Café"
     }
   }
 }
