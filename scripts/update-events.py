@@ -539,7 +539,7 @@ def layout(
                 <a href="/privacy/">Privacy</a>{cookie_settings_link()}
             </div>
         </div>
-        <div class="wrap footer-bottom">© {now.year} London Comedy Group <a href="/bcg/" title="Psst…" aria-label="Secret game" style="text-decoration:none;opacity:.55">🎭</a> <a href="/wild/" title="Something rustled…" aria-label="Another secret game" style="text-decoration:none;opacity:.55">🎤</a></div>
+        <div class="wrap footer-bottom">© {now.year} London Comedy Group <a href="/bcg/" title="Psst…" aria-label="Secret game" style="text-decoration:none;opacity:.55">🎭</a> <a href="/wild/" title="Something rustled…" aria-label="Another secret game" style="text-decoration:none;opacity:.55">🎤</a> <a href="/bigbelly/" title="Something smells delicious…" aria-label="A third secret game" style="text-decoration:none;opacity:.55">🍬</a></div>
     </footer>
     {consent_banner()}
     <script src="/assets/site.js?v={asset_version()}" defer></script>
@@ -746,6 +746,7 @@ def render_comedians() -> str:
             # Ridwan (an Indian comic) runs his Instagram under a deadpan
             # "white guy" stage name, Richard Hudson. Leave the handle as-is.
             "instagram": "https://www.instagram.com/richardhudsoncomedy/",
+            "game": ("/bigbelly/", "Play Big Belly Ridwan 🍬"),
         },
         {
             "name": "Robert Enciu",

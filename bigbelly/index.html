@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1a0b14">
+    <title>Big Belly Ridwan | London Comedy Group</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap">
+    <style>
+        :root {
+            --bg: #1a0b14; --surface: #2a1220; --surface-2: #3a1a2c;
+            --text: #fff8ee; --muted: #e6cdb9;
+            --pink: #ff4f9a; --blue: #7ce8ff; --gold: #ffc531; --red: #ff5a4e; --saffron: #ff8a1f;
+            --line: rgba(255,255,255,.16);
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; }
+        [hidden] { display: none !important; }
+        body {
+            min-height: 100vh; min-height: 100dvh;
+            background: var(--bg) radial-gradient(circle at 50% -10%, rgba(255,138,31,.28), transparent 60%);
+            color: var(--text);
+            font-family: "Bricolage Grotesque", system-ui, sans-serif; line-height: 1.4;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+        a { color: var(--blue); }
+        button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+        .game { width: min(100%, 520px, calc(100dvh - 320px)); min-width: min(100%, 300px); margin: 0 auto; padding: 10px 10px 24px; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-weight: 700; font-size: .9rem; }
+        .top a { padding: 8px 0; }
+        .top button { padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+        h1 { margin: 0 0 6px; font-size: 1.9rem; line-height: 1.05; }
+        h1 span { color: var(--gold); }
+
+        .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; font-size: .78rem; color: var(--muted); }
+        .hud div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; }
+        .hud b { display: block; color: var(--text); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+        .belly { height: 7px; margin-top: 3px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; }
+        .belly i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--saffron), var(--pink)); transition: width .25s; }
+
+        .screen {
+            position: relative; aspect-ratio: 1; border-radius: 14px; padding: 7px;
+            /* marigold garland */
+            background:
+                radial-gradient(circle, #ffb31f 0 38%, #ff7a00 39% 58%, transparent 60%) 0 0 / 14px 14px,
+                #7a1838;
+            box-shadow: 0 10px 30px rgba(0,0,0,.45);
+        }
+        canvas { display: block; width: 100%; height: 100%; border-radius: 9px; touch-action: none; background: #f6d9a8; }
+        .overlay {
+            position: absolute; inset: 7px; border-radius: 9px; display: grid; place-items: center; text-align: center;
+            background: rgba(26,11,20,.82); padding: 18px; overflow: auto;
+        }
+        .overlay h2 { margin: 0 0 6px; font-size: 1.5rem; line-height: 1.1; color: var(--gold); }
+        .overlay p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+        .overlay .big { font-size: 1.1rem; color: var(--text); }
+        .overlay img { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); margin-bottom: 6px; transition: transform .3s; }
+        .btn { padding: 11px 22px; border: 0; border-radius: 12px; background: var(--gold); color: #2a0e00; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 0 #b36b00; }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b36b00; }
+
+        .say { min-height: 2.8em; margin: 8px 0; padding: 7px 10px; background: var(--surface); border-left: 4px solid var(--saffron); border-radius: 8px; font-size: .9rem; }
+        .pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 50px); gap: 6px; justify-content: center; }
+        .pad button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; font-size: 1.2rem; }
+        .pad button:active { background: var(--saffron); color: #2a0e00; }
+        .pad [data-dir="up"] { grid-column: 2; }
+        .pad [data-dir="left"] { grid-column: 1; grid-row: 2; }
+        .pad [data-dir="down"] { grid-column: 2; grid-row: 2; }
+        .pad [data-dir="right"] { grid-column: 3; grid-row: 2; }
+        .menu { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
+        .menu summary { cursor: pointer; font-weight: 700; color: var(--text); }
+        .menu ul { columns: 2; padding-left: 18px; margin: 6px 0; }
+        .credit { margin: 10px 0 0; font-size: .75rem; color: var(--muted); text-align: center; }
+        @media (hover: hover) and (pointer: fine) { .pad { display: none; } }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <div class="top"><a href="/">← London Comedy Group</a><button type="button" id="mute" aria-pressed="false">🔊 Sound</button></div>
+        <h1>Big Belly <span>Ridwan</span></h1>
+        <div class="hud">
+            <div>Calories<b id="kcal">0</b></div>
+            <div>Ridwan<b id="kg">64 kg</b><div class="belly"><i id="belly"></i></div></div>
+            <div>Venue<b id="venue">Chai stall</b></div>
+        </div>
+        <div class="screen" id="screen">
+            <canvas id="board" role="img" aria-label="Ridwan slithering around an Indian sweet shop, eating everything"></canvas>
+            <div class="overlay" id="overlay">
+                <div>
+                    <img src="/ridwan-hussain.jpg" alt="" id="face">
+                    <h2 id="o-title">Big Belly Ridwan</h2>
+                    <p class="big" id="o-big">Mum's gone to the shops. The mithai box is unguarded.</p>
+                    <p id="o-text">Steer Ridwan round the board and eat every sweet and fried thing you can. Every bite makes him longer and rounder. Don't hit the walls, the cow, or your own belly. Mum's karela shrinks you.</p>
+                    <button class="btn" type="button" id="go">Start eating</button>
+                </div>
+            </div>
+        </div>
+        <p class="say" id="say" role="status">Aunty: “Beta, you look so thin. Eat something.”</p>
+        <div class="pad" id="pad">
+            <button type="button" data-dir="up" aria-label="Up">▲</button>
+            <button type="button" data-dir="left" aria-label="Left">◀</button>
+            <button type="button" data-dir="down" aria-label="Down">▼</button>
+            <button type="button" data-dir="right" aria-label="Right">▶</button>
+        </div>
+        <details class="menu">
+            <summary>Tonight's menu</summary>
+            <ul id="menu"></ul>
+        </details>
+        <p class="credit">Swipe, arrow keys or WASD. Space pauses. No doctors were consulted.</p>
+    </main>
+<script>
+(function () {
+    "use strict";
+    var COLS = 17, ROWS = 17, BEST = "bigbelly-best";
+    var canvas = document.getElementById("board"), ctx = canvas.getContext("2d");
+    var $ = function (id) { return document.getElementById(id); };
+    var face = new Image(); face.src = "/ridwan-hussain.jpg";
+
+    var FOODS = [
+        { id: "jamun", name: "Gulab jamun", kcal: 150, grow: 1, w: 10 },
+        { id: "jalebi", name: "Jalebi", kcal: 150, grow: 1, w: 10 },
+        { id: "ladoo", name: "Motichoor ladoo", kcal: 180, grow: 1, w: 9 },
+        { id: "rasgulla", name: "Rasgulla", kcal: 125, grow: 1, w: 7 },
+        { id: "katli", name: "Kaju katli", kcal: 70, grow: 1, w: 7 },
+        { id: "barfi", name: "Barfi with silver leaf", kcal: 160, grow: 1, w: 7 },
+        { id: "samosa", name: "Samosa", kcal: 260, grow: 2, w: 9 },
+        { id: "pakora", name: "Onion bhaji", kcal: 200, grow: 1, w: 7 },
+        { id: "vadapav", name: "Vada pav", kcal: 290, grow: 2, w: 6 },
+        { id: "chai", name: "Chai, four sugars", kcal: 120, grow: 1, w: 7 },
+        { id: "lassi", name: "Mango lassi", kcal: 350, grow: 2, w: 5 },
+        { id: "kulfi", name: "Kulfi", kcal: 220, grow: 1, w: 5 },
+        { id: "curry", name: "Butter chicken and naan", kcal: 750, grow: 3, w: 3 },
+        { id: "jaggery", name: "Pani puri (all six)", kcal: 330, grow: 2, w: 4 }
+    ];
+    var GOLD = { id: "gold", name: "Shaadi ladoo", kcal: 1000, grow: 4 };
+    var KARELA = { id: "karela", name: "Mum's karela", kcal: -250, grow: -3 };
+
+    var VENUES = [
+        { at: 0, name: "Chai stall", full: "a Brick Lane chai stall", floor: ["#f6d9a8", "#f0cf98"], ink: "rgba(180,80,20,.13)" },
+        { at: 1500, name: "Mum's kitchen", full: "Mum's kitchen, while she's out", floor: ["#fbe3c0", "#f3d4aa"], ink: "rgba(30,120,110,.13)" },
+        { at: 4000, name: "Diwali", full: "a Diwali party", floor: ["#3b1640", "#341238"], ink: "rgba(255,190,60,.22)" },
+        { at: 7000, name: "Shaadi", full: "a big fat Indian wedding buffet", floor: ["#ffd6e4", "#f9c8da"], ink: "rgba(190,20,80,.14)" },
+        { at: 11000, name: "Big Belly", full: "Big Belly comedy club (the name is now a prophecy)", floor: ["#26213a", "#201b32"], ink: "rgba(124,232,255,.16)" },
+        { at: 16000, name: "Food coma", full: "a food coma", floor: ["#1b3a2a", "#173323"], ink: "rgba(255,220,120,.16)" }
+    ];
+    var RANKS = [
+        [0, "Still in the queue for the samosa counter"],
+        [800, "Chai-stall snacker"],
+        [2000, "Crack Comedy New Calorie winner"],
+        [4000, "Diwali sweet box, open"],
+        [6500, "Bound & Gagged? Bound & Bloated"],
+        [9000, "Shaadi buffet survivor"],
+        [12000, "Big Belly regular. Literally."],
+        [16000, "Up the Creek without a salad"],
+        [21000, "Headlining the Comedy Store (the snack one)"],
+        [28000, "Delightfully stuffed. Chortle"]
+    ];
+    var EAT_LINES = [
+        "Aunty: “You've put on weight, beta. Have another ladoo.”",
+        "Mum on WhatsApp: “Have you eaten?” 📷 (photo of 14 jalebis)",
+        "Chortle: “Delightfully filling.”",
+        "Richard Hudson would never. Ridwan, however…",
+        "Sharma ji's son ran a marathon. Ridwan ate one.",
+        "Doctor uncle at the wedding: “Sugar is fine in moderation.” Ridwan: “What's moderation?”",
+        "Dadi: “One spoon of ghee is just a hug.” She uses the ladle.",
+        "Kabhi Khushi Kabhie Gulab Jamun.",
+        "Dilwale Dulhania Le Jayenge… the buffet.",
+        "India need six off the last ball. Ridwan needs six more pakoras.",
+        "Robert offers some Romanian sarmale. Ridwan: “Is it fried? No? Then no.”",
+        "Brendan is lying on the stage floor again. Ridwan steps over him for the samosas.",
+        "Gym membership: £40 a month. Visits this year: zero.",
+        "Bollywood dance break burns 4 calories. Ridwan eats 400.",
+        "Rickshaw driver: “Bhai, you'll need the big rickshaw.”",
+        "Maggi at 2am counts as a light snack.",
+        "The kurta is getting tight. Time for the Eid kurta (it's stretchier).",
+        "Regular at Up the Creek, Big Belly and The Comedy Store. Mostly their snack bars.",
+        "Mithai shop owner has started saying hello by name.",
+        "Pappu Uncle: “Ek aur? One more?” Always one more.",
+        "Shaadi season: seven weddings, seven buffets, zero regrets.",
+        "Nana's advice: never trust a thin halwai.",
+        "The crowd work at the Comedy Store: “Sir, are you eating a samosa right now?”",
+        "Big Belly Comedy Club, but make it a lifestyle."
+    ];
+    var FOOD_LINES = {
+        jamun: "Gulab jamun: a doughnut that went swimming in syrup.",
+        jalebi: "Jalebi: a sugar spiral. Ridwan gets dizzy just looking.",
+        ladoo: "Motichoor ladoo: a thousand tiny sweets wearing one big coat.",
+        rasgulla: "Rasgulla: squeeze it and the syrup goes on your shirt. Every time.",
+        katli: "Kaju katli: the posh one. Aunties guard it with their lives.",
+        barfi: "Barfi with real silver leaf. Ridwan is now worth more.",
+        samosa: "Samosa: the triangle of happiness. Mint chutney optional, second samosa not.",
+        pakora: "Onion bhaji. Technically a vegetable.",
+        vadapav: "Vada pav: a potato in a bun. Bombay's burger.",
+        chai: "Chai with four sugars. Ridwan asked for “just a little sugar”.",
+        lassi: "Mango lassi: a smoothie, so it's healthy.",
+        kulfi: "Kulfi melts in 30 seconds. Ridwan took 4.",
+        curry: "Butter chicken and naan: 50% butter, 50% chicken, 100% naan.",
+        jaggery: "Pani puri: six in one go, as the street vendor intended.",
+        gold: "SHAADI LADOO! The wedding buffet has opened. Aunties are crying.",
+        karela: "Mum's karela. Bitter. Character building. Ridwan shrinks a bit."
+    };
+    var DEATHS = {
+        wall: ["Ridwan walked straight into the wedding tent wall.", "Bonk. The mithai shop wall did not move. Ridwan did."],
+        self: ["Ridwan tripped over his own belly.", "Ridwan got tangled in himself, like the jalebi he is."],
+        cow: ["Holy cow. Literally. The cow had right of way.", "The cow was here first. The cow is always here first."]
+    };
+
+    // ---- state ----
+    var snake, prev, dir, queue, foods, cow, kcal, growth, tickMs, last, acc, running, paused, dead, particles, eatCount, venueIx, shake, muted = false, goldTimer, karelaTimer;
+    var best = 0; try { best = +localStorage.getItem(BEST) || 0; } catch (e) {}
+
+    function rnd(n) { return Math.floor(Math.random() * n); }
+    function pick(a) { return a[rnd(a.length)]; }
+    function same(a, b) { return a.x === b.x && a.y === b.y; }
+    function fat() { return Math.min(1, kcal / 14000); }
+    function kg() { return Math.round(64 + kcal / 160); }
+
+    function reset() {
+        var cy = Math.floor(ROWS / 2);
+        snake = [{ x: 6, y: cy }, { x: 5, y: cy }, { x: 4, y: cy }];
+        prev = snake.map(function (s) { return { x: s.x, y: s.y }; });
+        dir = { x: 1, y: 0 }; queue = [];
+        foods = []; cow = null; kcal = 0; growth = 0; tickMs = 160; acc = 0;
+        particles = []; eatCount = 0; venueIx = 0; shake = 0; goldTimer = 0; karelaTimer = 0;
+        dead = false; paused = false;
+        spawn(); spawn();
+        hud();
+    }
+
+    function occupied(x, y) {
+        if (snake.some(function (s) { return s.x === x && s.y === y; })) return true;
+        if (foods.some(function (f) { return f.x === x && f.y === y; })) return true;
+        return cow && cow.x === x && cow.y === y;
+    }
+    function freeCell() {
+        for (var i = 0; i < 400; i++) {
+            var x = rnd(COLS), y = rnd(ROWS);
+            if (!occupied(x, y) && Math.abs(x - snake[0].x) + Math.abs(y - snake[0].y) > 2) return { x: x, y: y };
+        }
+        return null;
+    }
+    function weighted() {
+        var total = FOODS.reduce(function (t, f) { return t + f.w; }, 0), r = Math.random() * total;
+        for (var i = 0; i < FOODS.length; i++) { r -= FOODS[i].w; if (r < 0) return FOODS[i]; }
+        return FOODS[0];
+    }
+    function spawn(type, life) {
+        var c = freeCell(); if (!c) return;
+        foods.push({ x: c.x, y: c.y, t: type || weighted(), life: life || 0, born: performance.now() });
+    }
+
+    function hud() {
+        $("kcal").textContent = kcal.toLocaleString("en-GB");
+        $("kg").textContent = kg() + " kg";
+        $("belly").style.width = Math.round(fat() * 100) + "%";
+        $("venue").textContent = VENUES[venueIx].name;
+    }
+    function say(t) { $("say").textContent = t; }
+
+    function turn(d) {
+        var D = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }[d];
+        if (!D) return;
+        if (!running && !dead) { start(); }
+        var lastDir = queue.length ? queue[queue.length - 1] : dir;
+        if (D.x === -lastDir.x && D.y === -lastDir.y) return;
+        if (D.x === lastDir.x && D.y === lastDir.y) return;
+        if (queue.length < 3) queue.push(D);
+    }
+
+    function step() {
+        if (queue.length) dir = queue.shift();
+        prev = snake.map(function (s) { return { x: s.x, y: s.y }; });
+        var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) return die("wall");
+        var willGrow = growth > 0;
+        var body = willGrow ? snake : snake.slice(0, -1);
+        if (body.some(function (s) { return same(s, head); })) return die("self");
+        if (cow && same(cow, head)) return die("cow");
+        snake.unshift(head);
+        if (growth > 0) growth--; else snake.pop();
+
+        for (var i = foods.length - 1; i >= 0; i--) {
+            var f = foods[i];
+            if (same(f, head)) { foods.splice(i, 1); eat(f); }
+            else if (f.life) { f.life--; if (f.life <= 0) foods.splice(i, 1); }
+        }
+        var regular = foods.filter(function (f) { return f.t !== GOLD && f.t !== KARELA; }).length;
+        var want = venueIx >= 2 ? 3 : 2;
+        while (regular < want) { spawn(); regular++; }
+
+        // cow wanders
+        if (venueIx >= 2 && !cow && Math.random() < 0.03) {
+            var c = freeCell(); if (c) { cow = { x: c.x, y: c.y, px: c.x, py: c.y, n: 0 }; say("A cow has wandered in. Everyone walks round the cow."); sfx(180, 0.25, "sawtooth"); }
+        }
+        if (cow) {
+            cow.px = cow.x; cow.py = cow.y;
+            if (++cow.n % 3 === 0) {
+                var opts = [[1,0],[-1,0],[0,1],[0,-1]].filter(function (o) {
+                    var nx = cow.x + o[0], ny = cow.y + o[1];
+                    if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return false;
+                    if (Math.abs(nx - snake[0].x) + Math.abs(ny - snake[0].y) < 2) return false;
+                    return !snake.some(function (s) { return s.x === nx && s.y === ny; }) && !foods.some(function (f) { return f.x === nx && f.y === ny; });
+                });
+                if (opts.length) { var o = pick(opts); cow.x += o[0]; cow.y += o[1]; }
+            }
+        }
+        tickMs = Math.max(68, 160 - venueIx * 13 - snake.length * 0.9);
+    }
+
+    function eat(f) {
+        var t = f.t;
+        eatCount++;
+        kcal = Math.max(0, kcal + t.kcal);
+        if (t.grow > 0) growth += t.grow;
+        else {
+            for (var i = 0; i < -t.grow && snake.length > 3; i++) { snake.pop(); prev.pop(); }
+        }
+        var label = (t.kcal > 0 ? "+" : "") + t.kcal + " " + t.name;
+        particles.push({ x: f.x, y: f.y, text: label, age: 0, color: t === KARELA ? "#2f9e44" : t === GOLD ? "#ffcf33" : "#fff" });
+        for (var p = 0; p < (t === GOLD ? 22 : 8); p++) particles.push({ x: f.x, y: f.y, vx: (Math.random() - .5) * .1, vy: (Math.random() - .8) * .1, age: 0, dot: true, color: pick(["#ff8a1f", "#ffc531", "#ff4f9a", "#fff"]) });
+        if (t === GOLD) { shake = 10; sfx(660, .12); setTimeout(function () { sfx(880, .12); }, 90); setTimeout(function () { sfx(1100, .2); }, 180); }
+        else if (t === KARELA) { sfx(140, .3, "square"); }
+        else sfx(360 + Math.min(500, t.kcal), .09);
+
+        say(eatCount % 3 === 0 ? pick(EAT_LINES) : FOOD_LINES[t.id]);
+
+        // specials
+        if (!foods.some(function (x) { return x.t === GOLD; }) && t !== GOLD && Math.random() < 0.1) {
+            spawn(GOLD, 45); setTimeout(function () { if (running) say("A golden shaadi ladoo has appeared! Quick, before the aunties get it."); }, 600);
+        }
+        if (!foods.some(function (x) { return x.t === KARELA; }) && kcal > 600 && Math.random() < 0.14) spawn(KARELA, 70);
+
+        var v = 0; VENUES.forEach(function (x, i) { if (kcal >= x.at) v = i; });
+        if (v > venueIx) {
+            venueIx = v; shake = 6;
+            setTimeout(function () { if (running) say("New venue: " + VENUES[v].full + "."); }, 900);
+            sfx(520, .1); setTimeout(function () { sfx(780, .15); }, 120);
+        }
+        hud();
+    }
+
+    function rank() { var r = RANKS[0][1]; RANKS.forEach(function (x) { if (kcal >= x[0]) r = x[1]; }); return r; }
+
+    function die(cause) {
+        dead = true; running = false; shake = 14;
+        sfx(220, .2, "sawtooth"); setTimeout(function () { sfx(150, .35, "sawtooth"); }, 160);
+        var newBest = kcal > best;
+        if (newBest) { best = kcal; try { localStorage.setItem(BEST, String(best)); } catch (e) {} }
+        var msg = pick(DEATHS[cause]);
+        say(msg);
+        setTimeout(function () {
+            $("o-title").textContent = pick(["Food coma", "Mum's home", "Burp.", "Pass the antacids"]);
+            $("o-big").textContent = msg;
+            $("o-text").innerHTML = "<b>" + kcal.toLocaleString("en-GB") + " calories</b> · " + kg() + " kg · " + snake.length + " belly-lengths<br>Rank: <b>" + rank() + "</b><br>" +
+                (newBest && kcal > 0 ? "New personal best! The aunties are proud." : "Best: " + best.toLocaleString("en-GB") + " calories");
+            $("face").style.transform = "scaleX(" + (1 + fat() * 0.5).toFixed(2) + ")";
+            $("go").textContent = "Second helping";
+            $("overlay").hidden = false;
+            $("go").focus();
+        }, 700);
+    }
+
+    function start() {
+        if (dead || !snake) reset();
+        $("overlay").hidden = true; $("face").style.transform = "";
+        running = true; paused = false; last = performance.now(); acc = 0;
+        say(pick(["Aunty: “Beta, you look so thin. Eat something.”", "Mum's out for an hour. Go.", "Ridwan has skipped lunch “to save room”."]));
+        initAudio();
+    }
+    function togglePause() {
+        if (!running) return;
+        paused = !paused;
+        if (paused) { say("Paused. Digesting."); } else { last = performance.now(); say("Back to the buffet."); }
+    }
+
+    // ---- audio ----
+    var ac = null;
+    function initAudio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); }
+    function sfx(freq, dur, type) {
+        if (muted || !ac) return;
+        var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+        o.type = type || "triangle"; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 1.5, t + dur);
+        g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+    }
+
+    // ---- drawing ----
+    var cell = 24, W = 0, H = 0;
+    function resize() {
+        var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = r.width; H = r.height;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cell = W / COLS;
+    }
+
+    function circle(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+
+    function drawFloor(now) {
+        var v = VENUES[venueIx];
+        for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
+            ctx.fillStyle = v.floor[(x + y) % 2];
+            ctx.fillRect(x * cell, y * cell, cell + 1, cell + 1);
+        }
+        // rangoli in the middle
+        var cx = W / 2, cy = H / 2, R = W * 0.32;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(now / 40000);
+        ctx.strokeStyle = v.ink; ctx.fillStyle = v.ink; ctx.lineWidth = cell * 0.18;
+        for (var k = 0; k < 8; k++) {
+            ctx.rotate(Math.PI / 4);
+            ctx.beginPath(); ctx.ellipse(0, -R * 0.55, R * 0.16, R * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, -R * 1.02, R * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, R * 0.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, R * 1.15, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        if (venueIx === 2 || venueIx === 4) { // diyas / fairy lights
+            for (var i = 0; i < COLS; i += 2) {
+                var flick = 0.6 + 0.4 * Math.sin(now / 180 + i * 1.7);
+                circle(i * cell + cell / 2, cell * 0.3, cell * 0.12 * flick + 1, "rgba(255,200,80," + (0.5 * flick) + ")");
+                circle(i * cell + cell / 2, H - cell * 0.3, cell * 0.12 * flick + 1, "rgba(255,120,180," + (0.45 * flick) + ")");
+            }
+        }
+    }
+
+    function drawFood(f, now) {
+        var x = f.x * cell + cell / 2, y = f.y * cell + cell / 2, s = cell * 0.42, id = f.t.id;
+        var bob = Math.sin(now / 300 + f.x * 3 + f.y) * cell * 0.04;
+        if (f.life && f.life < 12 && Math.floor(now / 120) % 2) return; // blinking out
+        ctx.save(); ctx.translate(x, y + bob);
+        // shadow
+        ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.beginPath(); ctx.ellipse(0, s * 0.85 - bob, s * 0.8, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+        switch (id) {
+            case "jamun":
+                ctx.fillStyle = "rgba(230,150,40,.55)"; ctx.beginPath(); ctx.ellipse(0, s * .45, s * .95, s * .35, 0, 0, Math.PI * 2); ctx.fill();
+                circle(0, 0, s * .62, "#6b2a12"); circle(-s * .2, -s * .22, s * .16, "rgba(255,220,180,.6)"); break;
+            case "jalebi":
+                ctx.strokeStyle = "#ff8a00"; ctx.lineWidth = s * .26; ctx.lineCap = "round"; ctx.beginPath();
+                for (var a = 0; a < Math.PI * 5; a += .2) { var rr = s * .1 + a * s * .052; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+                ctx.stroke(); ctx.strokeStyle = "rgba(255,230,120,.6)"; ctx.lineWidth = s * .08; ctx.stroke(); break;
+            case "ladoo":
+                circle(0, 0, s * .7, "#ff9a1f");
+                ctx.fillStyle = "#ffc04d"; for (var d = 0; d < 14; d++) { var aa = d * 2.4, r2 = s * .55 * Math.sqrt((d + .5) / 14); ctx.fillRect(Math.cos(aa) * r2 - 1, Math.sin(aa) * r2 - 1, 2.2, 2.2); } break;
+            case "rasgulla":
+                ctx.fillStyle = "rgba(255,250,220,.6)"; ctx.beginPath(); ctx.ellipse(0, s * .45, s * .9, s * .3, 0, 0, Math.PI * 2); ctx.fill();
+                circle(0, 0, s * .62, "#fffaf0"); circle(-s * .18, -s * .2, s * .14, "#fff"); ctx.strokeStyle = "rgba(200,180,140,.6)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, s * .62, 0, Math.PI * 2); ctx.stroke(); break;
+            case "katli":
+                ctx.fillStyle = "#f3e2c0"; ctx.beginPath(); ctx.moveTo(0, -s * .8); ctx.lineTo(s * .8, 0); ctx.lineTo(0, s * .8); ctx.lineTo(-s * .8, 0); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "rgba(220,225,235,.9)"; ctx.beginPath(); ctx.moveTo(0, -s * .6); ctx.lineTo(s * .6, 0); ctx.lineTo(0, s * .6); ctx.lineTo(-s * .6, 0); ctx.closePath(); ctx.fill(); break;
+            case "barfi":
+                ctx.fillStyle = "#ffb3c7"; ctx.fillRect(-s * .7, -s * .55, s * 1.4, s * 1.1); ctx.fillStyle = "#c8f0b8"; ctx.fillRect(-s * .7, s * .15, s * 1.4, s * .4);
+                ctx.fillStyle = "rgba(235,240,250,.85)"; ctx.fillRect(-s * .5, -s * .5, s * .7, s * .25); break;
+            case "samosa":
+                ctx.fillStyle = "#d9952b"; ctx.beginPath(); ctx.moveTo(0, -s * .85); ctx.lineTo(s * .85, s * .6); ctx.lineTo(-s * .85, s * .6); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = "#a8621a"; ctx.lineWidth = s * .12; ctx.lineJoin = "round"; ctx.stroke();
+                circle(-s * .2, s * .1, s * .07, "#f6c66b"); circle(s * .18, s * .3, s * .06, "#f6c66b"); break;
+            case "pakora":
+                [[-.3, .1, .4], [.25, .05, .42], [0, -.3, .38], [.05, .3, .35]].forEach(function (b) { circle(b[0] * s, b[1] * s, b[2] * s, "#b8661c"); });
+                circle(-.1 * s, -.2 * s, .12 * s, "#e09a3a"); circle(.25 * s, .1 * s, .1 * s, "#e09a3a"); break;
+            case "vadapav":
+                ctx.fillStyle = "#e8b06a"; ctx.beginPath(); ctx.ellipse(0, -s * .2, s * .8, s * .45, 0, Math.PI, 0); ctx.fill();
+                ctx.fillStyle = "#3f9b3f"; ctx.fillRect(-s * .75, -s * .2, s * 1.5, s * .14);
+                ctx.fillStyle = "#c97a22"; ctx.fillRect(-s * .7, -s * .06, s * 1.4, s * .22);
+                ctx.fillStyle = "#e8b06a"; ctx.beginPath(); ctx.ellipse(0, s * .16, s * .8, s * .3, 0, 0, Math.PI); ctx.fill(); break;
+            case "chai":
+                ctx.fillStyle = "#b5532a"; ctx.beginPath(); ctx.moveTo(-s * .55, -s * .35); ctx.lineTo(s * .55, -s * .35); ctx.lineTo(s * .4, s * .6); ctx.lineTo(-s * .4, s * .6); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#c98a5a"; ctx.beginPath(); ctx.ellipse(0, -s * .35, s * .55, s * .14, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5; ctx.beginPath();
+                ctx.moveTo(-s * .15, -s * .6); ctx.quadraticCurveTo(-s * .3, -s * .8 + Math.sin(now / 200) * 2, -s * .1, -s); ctx.moveTo(s * .15, -s * .6); ctx.quadraticCurveTo(0, -s * .8, s * .2, -s); ctx.stroke(); break;
+            case "lassi":
+                ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-s * .45, -s * .75, s * .9, s * 1.45);
+                ctx.fillStyle = "#ffb627"; ctx.fillRect(-s * .4, -s * .5, s * .8, s * 1.15);
+                ctx.strokeStyle = "#ff4f9a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s * .1, -s * .3); ctx.lineTo(s * .35, -s * 1.05); ctx.stroke(); break;
+            case "kulfi":
+                ctx.fillStyle = "#c9a26b"; ctx.fillRect(-s * .08, s * .2, s * .16, s * .7);
+                ctx.fillStyle = "#f1e3a6"; ctx.beginPath(); ctx.moveTo(-s * .4, -s * .75); ctx.lineTo(s * .4, -s * .75); ctx.lineTo(s * .25, s * .35); ctx.lineTo(-s * .25, s * .35); ctx.closePath(); ctx.fill();
+                circle(-s * .12, -s * .4, s * .07, "#7fbf5a"); circle(s * .12, -s * .1, s * .07, "#7fbf5a"); circle(0, -s * .6, s * .06, "#e2a13b"); break;
+            case "curry":
+                ctx.fillStyle = "#f1e1c4"; ctx.beginPath(); ctx.ellipse(s * .35, -s * .35, s * .55, s * .35, -.5, 0, Math.PI * 2); ctx.fill();
+                circle(s * .3, -s * .4, s * .06, "#a86d2c"); circle(s * .5, -s * .25, s * .06, "#a86d2c");
+                ctx.fillStyle = "#8c8c99"; ctx.beginPath(); ctx.ellipse(-s * .1, s * .15, s * .75, s * .5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#f0662a"; ctx.beginPath(); ctx.ellipse(-s * .1, s * .1, s * .62, s * .38, 0, 0, Math.PI * 2); ctx.fill();
+                circle(-s * .25, s * .05, s * .12, "#fff3d6"); circle(s * .05, s * .18, s * .1, "#2f9e44"); break;
+            case "jaggery":
+                for (var q = 0; q < 3; q++) { var px = (q - 1) * s * .55; circle(px, s * .15, s * .3, "#d9a046"); circle(px, s * .05, s * .14, "#6b3a1c"); }
+                for (var q2 = 0; q2 < 2; q2++) { var px2 = (q2 - .5) * s * .55; circle(px2, -s * .38, s * .28, "#e0aa55"); circle(px2, -s * .46, s * .12, "#6b3a1c"); } break;
+            case "gold":
+                var pulse = 1 + Math.sin(now / 120) * .1;
+                var g = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 1.4); g.addColorStop(0, "rgba(255,220,80,.6)"); g.addColorStop(1, "rgba(255,220,80,0)");
+                circle(0, 0, s * 1.4, g); circle(0, 0, s * .75 * pulse, "#ffcf33"); circle(-s * .2, -s * .25, s * .2, "#fff6c2");
+                ctx.fillStyle = "#fff"; for (var sp = 0; sp < 4; sp++) { var sa = now / 400 + sp * Math.PI / 2; ctx.fillRect(Math.cos(sa) * s * 1.05 - 1.5, Math.sin(sa) * s * 1.05 - 1.5, 3, 3); } break;
+            case "karela":
+                ctx.rotate(-.6);
+                ctx.fillStyle = "#2f8a3a"; ctx.beginPath(); ctx.ellipse(0, 0, s * .32, s * .85, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#55b55e"; for (var kk = -3; kk <= 3; kk++) { circle(-s * .1, kk * s * .2, s * .07, "#55b55e"); circle(s * .12, kk * s * .2 + s * .1, s * .07, "#55b55e"); }
+                ctx.fillStyle = "#6b4b2a"; ctx.fillRect(-s * .05, -s * 1.0, s * .1, s * .2); break;
+        }
+        ctx.restore();
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function drawSnake(t) {
+        var n = snake.length, F = fat();
+        var pts = snake.map(function (s, i) {
+            var p = prev[i] || s;
+            return { x: (lerp(p.x, s.x, t) + .5) * cell, y: (lerp(p.y, s.y, t) + .5) * cell };
+        });
+        var baseR = cell * (0.3 + 0.36 * F);
+        // body from tail to neck, with a belly bulge in the middle
+        for (var i = n - 1; i >= 1; i--) {
+            var u = i / Math.max(1, n - 1);
+            var bulge = 1 + (0.15 + 0.55 * F) * Math.sin(Math.PI * Math.min(1, u * 1.15));
+            var taper = i === n - 1 ? 0.7 : 1;
+            var r = baseR * bulge * taper;
+            var p = pts[i];
+            // stripes of a kurta: saffron and pink, gold trim
+            circle(p.x, p.y + r * 0.12, r, "rgba(0,0,0,.18)");
+            circle(p.x, p.y, r, i % 2 ? "#ff8a1f" : "#ff5f8f");
+            circle(p.x - r * .25, p.y - r * .3, r * .35, "rgba(255,255,255,.22)");
+            if (i % 4 === 0) circle(p.x, p.y, r * .18, "#ffd34d");
+        }
+        // head: Ridwan, cheeks widening as he eats
+        var h = pts[0], hr = cell * (0.62 + 0.38 * F);
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        circle(0, hr * 0.12, hr * 1.04, "rgba(0,0,0,.25)");
+        ctx.scale(1 + F * 0.38, 1);
+        ctx.beginPath(); ctx.arc(0, 0, hr, 0, Math.PI * 2); ctx.closePath();
+        ctx.fillStyle = "#ffd34d"; ctx.fill();
+        ctx.save(); ctx.clip();
+        if (face.complete && face.naturalWidth) {
+            var fw = face.naturalWidth, fh = face.naturalHeight, side = Math.min(fw, fh);
+            ctx.drawImage(face, (fw - side) / 2, (fh - side) / 2 * 0.6, side, side, -hr, -hr, hr * 2, hr * 2);
+        } else { ctx.fillStyle = "#8a5a3a"; ctx.fillRect(-hr, -hr, hr * 2, hr * 2); }
+        // rosy stuffed cheeks
+        ctx.fillStyle = "rgba(255,90,110," + (0.12 + F * 0.3) + ")";
+        ctx.beginPath(); ctx.ellipse(-hr * .55, hr * .25, hr * .3, hr * .22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(hr * .55, hr * .25, hr * .3, hr * .22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.lineWidth = Math.max(2, cell * .1); ctx.strokeStyle = "#ffd34d";
+        ctx.beginPath(); ctx.arc(0, 0, hr, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawCow(t) {
+        if (!cow) return;
+        var x = (lerp(cow.px, cow.x, (cow.n % 3 === 0) ? t : 1) + .5) * cell, y = (lerp(cow.py, cow.y, (cow.n % 3 === 0) ? t : 1) + .5) * cell;
+        ctx.font = Math.round(cell * 1.05) + "px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("🐄", x, y);
+    }
+
+    function drawParticles(dt) {
+        particles = particles.filter(function (p) { return p.age < (p.dot ? 0.7 : 1.3); });
+        particles.forEach(function (p) {
+            p.age += dt;
+            if (p.dot) {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.01;
+                circle((p.x + .5) * cell, (p.y + .5) * cell, cell * .09, p.color);
+            } else {
+                var a = 1 - p.age / 1.3;
+                ctx.globalAlpha = Math.max(0, a);
+                ctx.font = "800 " + Math.round(cell * .52) + "px 'Bricolage Grotesque', system-ui, sans-serif";
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                var tx = Math.min(W - 60, Math.max(60, (p.x + .5) * cell)), ty = (p.y + .5) * cell - p.age * cell * 1.4;
+                ctx.lineWidth = 3; ctx.strokeStyle = "rgba(40,10,20,.85)"; ctx.strokeText(p.text, tx, ty);
+                ctx.fillStyle = p.color; ctx.fillText(p.text, tx, ty);
+                ctx.globalAlpha = 1;
+            }
+        });
+    }
+
+    var lastFrame = performance.now();
+    function frame(now) {
+        var dt = Math.min(.05, (now - lastFrame) / 1000); lastFrame = now;
+        if (running && !paused) {
+            acc += now - last; last = now;
+            var guard = 0;
+            while (acc >= tickMs && running && guard++ < 5) { acc -= tickMs; step(); }
+        } else last = now;
+        var t = running && !paused ? Math.min(1, acc / tickMs) : 1;
+
+        ctx.save();
+        if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= 0.85; if (shake < .5) shake = 0; }
+        drawFloor(now);
+        if (snake) {
+            foods.forEach(function (f) { drawFood(f, now); });
+            drawCow(t);
+            drawSnake(t);
+            drawParticles(dt);
+        }
+        if (paused) {
+            ctx.fillStyle = "rgba(26,11,20,.55)"; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#fff"; ctx.font = "800 " + Math.round(cell * 1.2) + "px 'Bricolage Grotesque', system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("Digesting…", W / 2, H / 2);
+        }
+        ctx.restore();
+        requestAnimationFrame(frame);
+    }
+
+    // ---- input ----
+    var KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+    document.addEventListener("keydown", function (e) {
+        if (KEYS[e.key]) { e.preventDefault(); turn(KEYS[e.key]); }
+        else if (e.key === " " || e.key === "p" || e.key === "P") {
+            if (e.target.tagName === "BUTTON" && e.key === " ") return;
+            e.preventDefault(); if (running) togglePause(); else start();
+        }
+    });
+    document.querySelectorAll("#pad button").forEach(function (b) {
+        b.addEventListener("pointerdown", function (e) { e.preventDefault(); turn(b.getAttribute("data-dir")); });
+    });
+    var touch = null, scr = $("screen");
+    scr.addEventListener("touchstart", function (e) { if (e.target.closest(".overlay")) return; touch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    scr.addEventListener("touchmove", function (e) {
+        if (!touch) return;
+        e.preventDefault();
+        var dx = e.touches[0].clientX - touch.x, dy = e.touches[0].clientY - touch.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 22) {
+            turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+            touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+    }, { passive: false });
+    scr.addEventListener("touchend", function () { touch = null; });
+    $("go").addEventListener("click", start);
+    $("mute").addEventListener("click", function () {
+        muted = !muted;
+        this.textContent = muted ? "🔇 Muted" : "🔊 Sound";
+        this.setAttribute("aria-pressed", String(muted));
+        if (!muted) initAudio();
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && running && !paused) togglePause(); });
+    window.addEventListener("resize", resize);
+
+    $("menu").innerHTML = FOODS.concat([GOLD, KARELA]).map(function (f) {
+        return "<li>" + f.name + " <b>" + (f.kcal > 0 ? "+" : "") + f.kcal + "</b></li>";
+    }).join("");
+
+    reset();
+    resize();
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
