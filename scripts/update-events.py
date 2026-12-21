@@ -353,6 +353,25 @@ def dedupe_occurrences(events: list[dict]) -> list[dict]:
     return list(seen.values())
 
 
+def series_rank(event: dict) -> tuple[int, str]:
+    key = series_key(event)
+    return len(key), key
+
+
+def dedupe_across_series(events: list[dict]) -> list[dict]:
+    """Drop listings from a second Eventbrite series for the same show.
+
+    Two series selling the same venue at the same start time are one show on
+    the night. The older series (lowest id) wins, consistently every week.
+    """
+    winners: dict[tuple[str, str], dict] = {}
+    for event in events:
+        key = occurrence_key(event)[1:]
+        if key not in winners or series_rank(event) < series_rank(winners[key]):
+            winners[key] = event
+    return [event for event in events if winners[occurrence_key(event)[1:]] is event]
+
+
 def event_title(event: dict) -> str:
     return (event.get("name") or {}).get("text") or "Stand-up comedy in London"
 
@@ -1249,7 +1268,7 @@ def main() -> int:
     now = parse_local(args.now) if args.now else dt.datetime.now(LONDON)
     today = now.date().isoformat()
     live, cancelled = load_events(args.fixture)
-    live = dedupe_occurrences([event for event in live if event_end(event) >= now])
+    live = dedupe_across_series(dedupe_occurrences([event for event in live if event_end(event) >= now]))
     cancelled = dedupe_occurrences([event for event in cancelled if retention_deadline(event) >= now])
     state = load_json(STATE, {"series": {}})
     overrides = load_json(OVERRIDES, {})
