@@ -13,10 +13,8 @@
     "/events/is-it-lington-tuesday-comedy-2026-12-29-1930-2004667263750/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-05-1930-2004667264753/": "2026-11-10",
     "/events/is-it-lington-tuesday-comedy-2027-01-12-1930-2004667265756/": "2026-11-10",
-    "/events/islington-sunday-comedy-6pm-2026-12-27-1800-2004552780327/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2027-01-03-1800-2004552781330/": "2026-11-08",
     "/events/islington-sunday-comedy-6pm-2027-01-10-1800-2004552782333/": "2026-11-08",
-    "/events/islington-sunday-comedy-8pm-2026-12-27-2000-2004552957858/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-03-2000-2004552958861/": "2026-11-08",
     "/events/islington-sunday-comedy-8pm-2027-01-10-2000-2004552959864/": "2026-11-08",
     "/hire-comedians-london/": "2026-06-15",
@@ -8828,7 +8826,7 @@
       },
       "last_seen": "2026-12-27",
       "path": "/events/islington-sunday-comedy-6pm-2026-12-27-1800-2004552780327/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552781330": {
       "event": {
@@ -11112,7 +11110,7 @@
       },
       "last_seen": "2026-12-27",
       "path": "/events/islington-sunday-comedy-8pm-2026-12-27-2000-2004552957858/",
-      "status": "live"
+      "status": "expired"
     },
     "2004552958861": {
       "event": {
