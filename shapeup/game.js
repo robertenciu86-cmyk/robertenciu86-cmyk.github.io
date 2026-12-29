@@ -1,0 +1,78 @@
+// Sammer's Shape Up: title, order of play, results.
+import * as E from "./engine.js";
+import * as L from "./levels.js";
+import * as P from "./props.js";
+import { hairyTitle } from "./title.js";
+const { $, beard, setBeard } = E;
+
+const loaded = E.loadAll(["house.jpg", "gnome.webp", "dream.jpg", "towers.webp", "baker.jpg", "albalad.jpg", "ernight.jpg", "spits.jpg", "aldar.jpg", "barber.jpg", "moq.jpg", "party.jpg", "jub.jpg", "edgware.jpg", "priority.jpg"]);
+let old = null, playing = false;
+// A tree on a purple night, for the first roundel
+const tree = (() => { const t = P.treeTex().image, c = document.createElement("canvas"); c.width = c.height = 420; const g = c.getContext("2d"), l = g.createLinearGradient(0, 0, 0, 420); l.addColorStop(0, "#333"); l.addColorStop(1, "#bbb"); g.fillStyle = l; g.fillRect(0, 0, 420, 420); g.fillStyle = "#fff"; g.beginPath(); g.arc(285, 120, 42, 0, 7); g.fill(); g.drawImage(t, -40, 0, 300, 440); g.drawImage(t, 190, 110, 230, 330); return c.toDataURL("image/jpeg", .8); })();
+// Runs one level behind the roundel and tidies up the previous scene.
+let at = 0;
+async function play(card, make) {
+    const lift = await E.interlude({ from: at, to: at, ...card }); at = card.to ?? at; $("board").hidden = true; E.hideButton(); await loaded; faces();
+    if (old) { E.dispose(old); old = null; } const [result, scene] = await make(lift); old = scene; return result;
+}
+// Keep trying a level until the beard stays under control.
+async function leg(card, make) {
+    for (let c = card; ; c = { img: `h10.webp`, title: "The beard won", text: "Shave a bit off. Try again." }) { const r = await play(c, make); if (r !== "lost") return r; setBeard(.35); }
+}
+// Straight cut, no roundel: the dive into the lens carries it.
+async function cut(make) { E.cutSound(.5); faces(); const was = old; const [r, scene] = await make(async () => {}); if (was) E.dispose(was); old = scene; return r; }
+let faced = false;
+const faces = () => { if (faced) return; faced = true; E.portrait("Mum", E.makeMum()); E.portrait("Barber", E.makeBarber()); E.portrait("Tourist", E.makePerson({ top: "#f3f3ef", hair: "#d9a441", skin: "#efc4a6", style: "cap" })); };
+async function catchTrain(where, card) {
+    const names = { metropolitan: "Metropolitan", jubilee: "Jubilee", circle: "Circle", hammersmith: "H&C" }, stop = where === "baker" ? 2 : 1;
+    for (let c = card; ;) {
+        const t = await leg(c, (rd) => L.platform(where, rd));
+        if (t.ok) { await leg({ img: t.line === "jubilee" ? "jub.jpg" : "priority.jpg", title: names[t.line], text: t.ok.length > 2 ? `${t.ok.length - 1} stops to ${t.ok[t.ok.length - 1]}` : `One stop to ${t.ok[1]}`, to: stop + 1 }, (rd) => L.ride(t, rd)); return; }
+        L.tally.hits++; E.growBeard(.12); if (beard.level >= 1) setBeard(.6); c = { img: "towers.webp", title: t.to, text: t.bad[1], to: stop };
+    }
+}
+
+async function journey(from = 0) {
+    if (playing) return; playing = true; Object.assign(L.tally, { shawarmas: 0, worst: 0, razor: 0, hits: 0 }); L.debug.rode = false; setBeard(.3); beard.shown = beard.stage; at = Math.min(4, [0, 0, 1, 2, 3, 4, 4, 4, 4][from]); Object.assign(E.fx, { grey: 0, warm: 0, lens: 9, zoom: 0, danger: 0 });
+    if (!from) E.renameStop(0, "", "The park");
+    const done = $("end").hidden; setTimeout(() => { $("title").classList.add("off"); $("end").hidden = true; $("hud").style.opacity = 1; }, done ? 640 : 640);
+    if (from < 1) await leg({ img: tree, title: "The park", text: "No lights. Dangerous people. The only way out.", to: 0 }, L.lawn);
+    if (from < 2) await leg({ img: "towers.webp", title: "Wembley Park", text: "Reach the station. Dodge the estate agents.", to: 1 }, (rd) => L.run("park", rd));
+    if (from < 3) await catchTrain("wembley", { img: "dream.jpg", title: "Mind the gap", text: "Find the train to Baker Street.", to: 1 });
+    if (from < 4) await catchTrain("baker", { img: "baker.jpg", title: "Baker Street", text: "Change here for Edgware Road.", to: 2 });
+    if (from < 5) await leg({ img: "edgware.jpg", title: "Edgware Road", text: "Grab a shawarma. Find the barbers.", to: 3 }, (rd) => L.run("edgware", rd));
+    if (from < 6) { await leg({ img: "barber.jpg", title: "The barbers", text: "Top quality. Best in the world.", to: 4 }, L.chair); await cut(L.shave); }
+    else if (from < 7) await leg({ img: "barber.jpg", title: "Shape up", text: "Steady hands.", to: 4 }, L.shave);
+    if (from < 8) await cut(L.party);
+    await play({ img: "h0.webp", title: "Comedy night", text: "Looking like that, he deserves a night out.", to: 4, map: false }, L.gig);
+    finish();
+}
+
+// The homepage already lists the next shows, so read them from there.
+async function upcoming() {
+    const box = $("shows"); box.innerHTML = "";
+    try {
+        const doc = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+        [...doc.querySelectorAll("article.event-card")].slice(0, 3).forEach((c) => {
+            const q = (x) => c.querySelector(x), a = document.createElement("a"), i = document.createElement("img"), d = document.createElement("div"), b = document.createElement("b"), go = document.createElement("i"), meta = c.querySelectorAll(".card-meta");
+            a.className = "show"; a.href = q("h3 a").getAttribute("href"); i.src = q("img").getAttribute("src"); i.alt = ""; b.textContent = q("h3").textContent.trim(); go.textContent = "Details"; d.append(b);
+            for (const x of [`${q(".pill").textContent.trim()}, ${q(".card-meta strong").textContent.trim()}`, meta[1] ? meta[1].innerHTML.split(/<br\s*\/?>/)[0].replace(/&amp;/g, "&").trim() : ""]) if (x) { const m = document.createElement("small"); m.textContent = x; d.append(m); }
+            a.append(i, d, go); box.append(a);
+        });
+    } catch (e) { /* the link to all shows is still there */ }
+}
+
+function finish() {
+    playing = false; const score = Math.max(1, Math.round(L.tally.razor * .8 + Math.max(0, 20 - L.tally.hits * 2))); $("score").textContent = `Shape up: ${score}% sharp.`;
+    E.hushLine(); upcoming(); $("end").hidden = false; $("end").scrollTop = 0;
+    $("share").onclick = async () => { const text = `I got Sammer a ${score}% sharp shape up on Edgware Road.`, url = location.origin + location.pathname; try { if (navigator.share) await navigator.share({ title: "Sammer's Shape Up", text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Copied"; } } catch (e) { /* share sheet closed */ } };
+}
+
+$("hud").style.opacity = 0; setBeard(.3);
+$("go").onclick = () => { E.audioStart(); if (window.speechSynthesis) speechSynthesis.getVoices(); journey(); };
+$("again").onclick = () => { E.audioStart(); journey(); };
+$("mute").onclick = () => { const m = $("mute").getAttribute("aria-pressed") !== "true"; $("mute").setAttribute("aria-pressed", String(m)); E.setMuted(m); };
+// #leg=3 starts part-way through, for testing.
+const jump = /leg=(\d)/.exec(location.hash); window.shapeup = { E, L, journey };
+if (jump) { E.audioStart(); journey(+jump[1]); }
+hairyTitle($("logo"), () => !$("title").classList.contains("off"));

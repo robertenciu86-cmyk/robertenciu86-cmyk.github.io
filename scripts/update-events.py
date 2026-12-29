@@ -558,7 +558,7 @@ def layout(
                 <a href="/privacy/">Privacy</a>{cookie_settings_link()}
             </div>
         </div>
-        <div class="wrap footer-bottom">© {now.year} London Comedy Group <a href="/bcg/" title="Psst…" aria-label="Secret game" style="text-decoration:none;opacity:.55">🎭</a> <a href="/wild/" title="Something rustled…" aria-label="Another secret game" style="text-decoration:none;opacity:.55">🎤</a> <a href="/bigbelly/" title="Something smells delicious…" aria-label="A third secret game" style="text-decoration:none;opacity:.55">🍬</a></div>
+        <div class="wrap footer-bottom">© {now.year} London Comedy Group <a href="/bcg/" title="Psst…" aria-label="Secret game" style="text-decoration:none;opacity:.55">🎭</a> <a href="/wild/" title="Something rustled…" aria-label="Another secret game" style="text-decoration:none;opacity:.55">🎤</a> <a href="/bigbelly/" title="Something smells delicious…" aria-label="A third secret game" style="text-decoration:none;opacity:.55">🍬</a> <a href="/shapeup/" title="Someone needs a trim…" aria-label="A fourth secret game" style="text-decoration:none;opacity:.55">💈</a></div>
     </footer>
     {consent_banner()}
     <script src="/assets/site.js?v={asset_version()}" defer></script>
@@ -801,7 +801,7 @@ def render_comedians() -> str:
         ("Anno Gomes", "/anno_gomes.jpg", "Regular performer"),
         ("Oliver Moore", "/oliver_moore.jpg", "Sporadic performer"),
         ("John Sharp", "/john_sharp.jpg", "Regular performer"),
-        ("Samma", "/samma.jpg", "Regular performer"),
+        ("Samma", "/samma.jpg", "Regular performer", ("/shapeup/", "Play Sammer's Shape Up 💈")),
         ("Donatas", "/donatas.jpeg", "Regular performer"),
         ("Ramsey Smith", "/ramsey_smith.jpg", "Regular performer"),
         ("Thomas Noack", "/thomas_noack.jpg", "Regular performer"),
@@ -819,9 +819,9 @@ def render_comedians() -> str:
     regular_cards = "".join(
         f"""<article class="act-card">
             <img src="{esc(image)}" width="112" height="112" loading="lazy" alt="{esc(name)}">
-            <strong>{esc(name)}</strong><span>{esc(role)}</span>
+            <strong>{esc(name)}</strong><span>{esc(role)}</span>{f'<a class="text-link" href="{esc(game[0][0])}">{esc(game[0][1])}</a>' if game else ""}
         </article>"""
-        for name, image, role in regulars
+        for name, image, role, *game in regulars
     )
     return f"""
     <section id="comedians" class="section wrap">
