@@ -12,12 +12,15 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- renderer ----------
 const canvas = $("stage");
 export const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+renderer.debug.checkShaderErrors = false; // asking for errors makes the page wait for every shader
 renderer.toneMapping = T.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFShadowMap;
 const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 const composer = new T.EffectComposer(renderer, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }));
+// The scene is drawn into the second target. The first only ever holds the finished, tone-mapped picture, so it needs neither smoothing nor extra depth (1009 is UnsignedByteType).
+composer.renderTarget1.samples = 0; composer.renderTarget1.texture.type = 1009;
 const renderPass = new T.RenderPass(new T.Scene(), new T.PerspectiveCamera());
 const bloom = new T.UnrealBloomPass(new T.Vector2(4, 4), 0.5, 0.65, 1.0);
 const grade = new T.ShaderPass({
@@ -51,55 +54,102 @@ const grade = new T.ShaderPass({
 });
 composer.addPass(renderPass); composer.addPass(bloom); composer.addPass(new T.OutputPass()); composer.addPass(grade);
 
-let ratio = Math.min(devicePixelRatio || 1, 2);
+// What to give up, in order, on a phone that cannot keep up. The cheap steps share one smoothing setting, because changing it makes some phones build every shader again. shadow: redraw shadows every so many frames.
+const STEPS = [
+    { ratio: 2, smooth: 4, bloom: 1, shadow: 1 }, { ratio: 1.6, smooth: 4, bloom: 1, shadow: 1 }, { ratio: 1.3, smooth: 4, bloom: .75, shadow: 1 },
+    { ratio: 1, smooth: 2, bloom: .5, shadow: 2 }, { ratio: .8, smooth: 2, bloom: .5, shadow: 3 }, { ratio: .6, smooth: 2, bloom: 0, shadow: 4 }
+];
+// A first guess from the name of the graphics chip, so cheap phones do not have to stutter before they get help. iPhones all answer "Apple GPU" and start at the top.
+let step = (() => {
+    const g = renderer.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"), gpu = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)), few = (navigator.deviceMemory || 8) <= 3;
+    if (/SwiftShader|llvmpipe/i.test(gpu)) return 5;
+    if (/Adreno[^0-9]*([345]\d\d|60\d|61[0-2])\b|Mali-(4\d\d|T\d+|G31|G51|G52)\b|PowerVR (Rogue|SGX)|VideoCore|V3D/i.test(gpu)) return 3;
+    return few || /Adreno[^0-9]*61\d\b|Mali-(G57|G68|G7[126])\b|PowerVR B-/i.test(gpu) ? 2 : 0;
+})();
+// On the cheaper steps scenes are also built from simpler stuff
+export const plain = () => step >= 3;
+let ratio = 1, sized = "";
 export const view = { w: innerWidth, h: innerHeight, camera: null };
 function resize() {
-    view.w = innerWidth; view.h = innerHeight;
-    composer.setPixelRatio(ratio); composer.setSize(view.w, view.h);
-    renderer.setPixelRatio(ratio); renderer.setSize(view.w, view.h, false);
+    view.w = innerWidth; view.h = innerHeight; const q = STEPS[step];
+    ratio = Math.min(devicePixelRatio || 1, q.ratio, Math.sqrt(3.2e6 / (view.w * view.h))); // tablets and laptops have far more pixels than a phone
+    const key = [view.w, view.h, ratio, step].join(); if (key !== sized) {
+        sized = key; const scene = composer.renderTarget2; if (scene.samples !== q.smooth) { scene.samples = q.smooth; scene.dispose(); }
+        composer.setPixelRatio(ratio); composer.setSize(view.w, view.h); bloom.enabled = q.bloom > 0; if (q.bloom) bloom.setSize(view.w * ratio * q.bloom, view.h * ratio * q.bloom);
+        renderer.setPixelRatio(ratio); renderer.setSize(view.w, view.h, false); stats.ratio = ratio; stats.step = step;
+    }
     if (view.camera) { view.camera.aspect = view.w / view.h; fitCamera(view.camera); }
 }
 // Levels are framed for a tall phone. On wide screens keep the same height of view.
 function fitCamera(cam) { cam.updateProjectionMatrix(); }
 addEventListener("resize", resize);
 
-let current = null, slow = 0, frames = 0;
+let current = null, warming = Promise.resolve();
+export const stats = { fps: 60, ratio, step, speed: 1 };
+// Watches how long frames take and moves along the steps. ok: the longest a frame may take on average.
+const pace = { times: [], sum: 0, skip: 0, ok: .0235, before: 0, from: 0, fell: false, ever: false, tries: 0 };
+function judge(raw) {
+    if (raw > 1) return; if (pace.skip > 0) { pace.skip--; return; }
+    pace.times.push(raw); pace.sum += raw; if (pace.times.length < 36 && (pace.sum < .8 || pace.times.length < 4)) return;
+    // one or two hitches are not the graphics being slow
+    const t = pace.times.sort((a, b) => a - b).slice(0, Math.ceil(pace.times.length * .9)), avg = t.reduce((a, b) => a + b, 0) / t.length; pace.times = []; pace.sum = 0; stats.fps = Math.round(1 / avg);
+    // A drop that made no difference means something else sets the pace: an iPhone in low power mode, say, runs everything at 30. Put the picture back and accept it.
+    if (pace.before && avg > pace.ok && avg < .037 && avg > pace.before * .9) { step = pace.from; pace.ok = avg * 1.15; pace.before = 0; pace.skip = 3; resize(); return; }
+    pace.before = 0; if (avg <= pace.ok || step === STEPS.length - 1) return;
+    pace.before = avg; pace.from = step; pace.fell = pace.ever = true; step = Math.min(STEPS.length - 1, step + (avg > .08 ? 3 : avg > .042 ? 2 : 1)); pace.skip = 3; resize();
+}
 export const fx = { woozy: 0, flash: 0, shake: 0, lens: 9, warm: 0, zoom: 0, grey: 0, danger: 0 };
 export function show(scene, camera, tick, opts = {}) {
-    current = { scene, camera, tick }; view.camera = camera;
+    current = { scene, camera, tick, held: true }; view.camera = camera;
     renderPass.scene = scene; renderPass.camera = camera;
     bloom.strength = opts.bloom ?? 0.45; bloom.threshold = opts.threshold ?? 1.0;
     renderer.toneMappingExposure = opts.exposure ?? 1;
     grade.uniforms.vig.value = opts.vignette ?? 0.55;
-    // Building a level causes a hitch: do not judge the phone on it, and try sharper again.
-    frames = -40; slow = 0; ratio = Math.min(Math.min(devicePixelRatio || 1, 2), ratio + .25); resize();
+    // If the last scene ran well after an earlier drop, try a little sharper again, but not for ever.
+    if (pace.ever && !pace.fell && step > 0 && pace.tries < 2) { step--; pace.tries++; } pace.fell = false; drawn = -1; pace.times = []; pace.sum = 0; pace.before = 0; resize(); warming = warm(current);
+}
+// Gets a scene ready before anybody sees it: shaders compiled side by side, pictures sent to the graphics chip a few at a time, then one frame drawn. The card stays down until this is done.
+export const settled = () => warming;
+const frame = () => new Promise((r) => requestAnimationFrame(r));
+async function warm(c) {
+    try {
+        let t0 = performance.now(); const breathe = async () => { if (performance.now() - t0 > 9) { await frame(); t0 = performance.now(); } };
+        sharpen(); renderer.setRenderTarget(composer.renderTarget2); const shaders = renderer.compileAsync(c.scene, c.camera); renderer.setRenderTarget(null); await breathe();
+        for (const t of pictures(c.scene)) if (t.image && t.image.width && t.image.complete !== false) { renderer.initTexture(t); await breathe(); }
+        await Promise.race([shaders, new Promise((r) => setTimeout(r, 15000))]);
+    } catch (e) { /* it will be drawn the slow way */ }
+    c.held = false; pace.skip = 12; await frame(); await frame();
+}
+// Bloom, colour and the drawing surfaces are the same in every scene, so they are set up while the title is showing.
+export function prime() { if (current) return; resize(); composer.render(0); }
+// Stops drawing the old scene while the next one is loaded and built behind the card
+export const rest = () => { if (current) current.held = true; };
+// Every picture a scene uses
+function pictures(scene) {
+    const all = new Set(), add = (t) => { if (t && t.isTexture && !t.isRenderTargetTexture) all.add(t); }; add(scene.background);
+    scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) { Object.values(m).forEach(add); if (m.uniforms) Object.values(m.uniforms).forEach((u) => add(u.value)); } }); return all;
+}
+const keepTex = (t) => { t.userData.keep = true; return t; };
+// Painted once and used by several things, so throwing one of them away must not throw the painting away
+export const common = (t) => { t.userData.common = true; return t; };
+// Hands back graphics memory: shapes and pictures. all: the whole scene is going, so common pictures go too. They are simply sent again when next used.
+export function strip(scene, all = true) {
+    pictures(scene).forEach((t) => { if (!t.userData.keep && (all || !t.userData.common)) t.dispose(); }); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
 }
 export function dispose(scene) {
-    scene.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (!m.userData.keep) m.dispose(); });
-        if (o.isInstancedMesh) o.dispose();
-    });
+    strip(scene, false); scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { if (!m.userData.keep) m.dispose(); }); });
 }
 
-let last = performance.now(), clock = 0;
-export const stats = { fps: 60, ratio, speed: 1 };
+let last = performance.now(), clock = 0, drawn = 0; renderer.shadowMap.autoUpdate = false;
 export const paused = () => document.hidden;
 function loop(now) {
     requestAnimationFrame(loop);
     const raw = (now - last) / 1000; last = now;
     if (document.hidden) return;
     const dt = Math.min(raw, 0.05) * stats.speed; clock += dt;
-    // Drop resolution rather than frame rate on slower phones.
-    if (raw < 0.25) { frames++; if (frames > 0) slow += raw; }
-    if (frames === 45) {
-        stats.fps = Math.round(45 / slow);
-        if (slow / 45 > 0.0235 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); resize(); }
-        stats.ratio = ratio; slow = 0; frames = 0;
-    }
-    runTweens(dt);
-    if (current) {
-        const { scene, camera, tick } = current;
+    runTweens(Math.min(raw, .1) * stats.speed); if (!current || current.held) bobIcon(dt); // cards and waits keep real time even when frames are slow
+    if (current && !current.held) {
+        judge(raw); const { scene, camera, tick } = current; renderer.shadowMap.needsUpdate = ++drawn % STEPS[step].shadow === 0;
         if (tick) tick(dt, clock);
         bobIcon(dt);
         const s = calm ? 0 : fx.shake; fx.shake *= Math.exp(-6 * dt);
@@ -120,23 +170,44 @@ export const tween = (d, f, e = ease) => new Promise((done) => tweens.add({ d, f
 export const wait = (d) => tween(d, () => {});
 
 // ---------- textures ----------
-const loader = new T.TextureLoader();
+// Every photo is fetched once and shared by the scenes, the gauge and the speech bubbles. A failed or stuck download is tried again for as long as it takes.
+const photos = {};
+function photo(name, urgent = true) {
+    if (photos[name]) return photos[name];
+    const i = new Image(), p = photos[name] = { image: i, done: false }; if (!urgent) i.fetchPriority = "low"; i.decoding = "async"; let n = 0, timer = 0;
+    p.ready = new Promise((ok) => {
+        const go = () => { clearTimeout(timer); timer = setTimeout(again, 60000); i.src = `img/${name}${n ? "?" + n : ""}`; }, again = () => { clearTimeout(timer); n++; timer = setTimeout(go, Math.min(8000, 400 * 2 ** n)); };
+        i.onload = () => { clearTimeout(timer); p.done = true; ok(i); }; i.onerror = again; addEventListener("online", () => { if (!p.done && n) go(); }); go();
+    });
+    return p;
+}
+const need = (names) => Promise.all(names.map((n) => photo(n).ready));
+// Fetches what later scenes will want, two at a time and in order, without getting in the way of the present one.
+const queue = []; let busy = 0;
+export function later(names) { if (navigator.connection && navigator.connection.saveData) return; queue.push(...names); fetchNext(); }
+function fetchNext() { while (busy < 2 && queue.length) { const n = queue.shift(); if (photos[n]) continue; busy++; photo(n, false).ready.then(() => { busy--; fetchNext(); }); } }
 const cache = {};
 export function tex(name, repeat) {
     const key = name + (repeat || "");
     if (!cache[key]) {
-        const t = cache[key] = loader.load("img/" + name);
+        const p = photo(name), t = cache[key] = common(new T.Texture(p.image)); p.ready.then(() => { t.needsUpdate = true; });
         t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso;
         if (repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
     }
     return cache[key];
 }
-const loads = { done: 0, total: 0 };
-export const loadAll = (names) => Promise.all([...names.map((n) => new Promise((ok) => { loads.total++; let first = true; const r = () => { if (first) loads.done++; first = false; ok(); }; const t = tex(n), go = () => (t.image && t.image.complete !== false && t.image.width ? r() : setTimeout(go, 60)); go(); setTimeout(r, 20000); })), ...headImg.map((i) => i.decode().catch(() => {})), document.fonts ? document.fonts.load("20px 'Hammersmith One'").catch(() => {}) : 0]);
-// Shows a bar on the scene card, but only if there is still something to wait for.
-export async function loading(job) {
-    const bar = $("load"), id = setInterval(() => { bar.hidden = $("card").hidden; bar.firstElementChild.style.transform = `scaleX(${loads.done / Math.max(1, loads.total)})`; }, 150);
-    await job; clearInterval(id); bar.hidden = true;
+let lettering = null;
+const fonts = () => lettering || (lettering = document.fonts ? Promise.race([Promise.all(["20px 'Hammersmith One'", "900 20px Montserrat"].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]) : Promise.resolve());
+// Waits for the pictures a scene cannot start without. A bar appears on the card, but only if there is still something to wait for.
+export async function loading(names = []) { const all = [...new Set(names)].map((n) => photo(n)); await bar(Promise.all([need(names), fonts()]), () => .85 * all.filter((p) => p.done).length / Math.max(1, all.length)); }
+// Waits for the scene behind the card to be ready to draw
+export const readied = () => bar(warming, () => 1);
+async function bar(job, how) {
+    const el = $("load"), word = $("loadword"), t0 = performance.now(), id = setInterval(() => {
+        const s = (performance.now() - t0) / 1000; if (s < .3) return; el.hidden = $("card").hidden; el.firstElementChild.style.transform = `scaleX(${Math.max(.04, how())})`;
+        word.textContent = navigator.onLine === false ? "No signal. This will carry on when you're back." : s > 7 && how() < .8 ? "Slow signal. Nearly there." : "";
+    }, 120);
+    await job; clearInterval(id); el.hidden = true; word.textContent = "";
 }
 // Phones wipe graphics memory while the browser is in the background, and with it anything painted there. This keeps a painting in ordinary memory, so it can be put back.
 export const pen = (c) => c.getContext("2d", { willReadFrequently: true });
@@ -148,21 +219,23 @@ export function paint(w, h, draw, { srgb = true, repeat } = {}) {
     if (repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
     return t;
 }
+// Small ones used everywhere, which stay on the graphics chip between scenes
+export const shared = (...a) => keepTex(paint(...a));
 export function speckle(g, w, h, n, colours, size = 2) {
     for (let i = 0; i < n; i++) { g.fillStyle = pick(colours); const s = rand(.5, size); g.fillRect(Math.random() * w, Math.random() * h, s, s); }
 }
-export const smokeTex = paint(128, 128, (g) => {
+export const smokeTex = shared(128, 128, (g) => {
     for (let i = 0; i < 26; i++) {
         const x = 64 + rand(-26, 26), y = 64 + rand(-26, 26), r = rand(14, 34), s = g.createRadialGradient(x, y, 0, x, y, r);
         s.addColorStop(0, "rgba(255,255,255,.13)"); s.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = s; g.fillRect(0, 0, 128, 128);
     }
 });
-export const glowTex = paint(64, 64, (g) => {
+export const glowTex = shared(64, 64, (g) => {
     const s = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     s.addColorStop(0, "rgba(255,255,255,1)"); s.addColorStop(.25, "rgba(255,255,255,.45)"); s.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = s; g.fillRect(0, 0, 64, 64);
 });
-const starTex = paint(128, 128, (g) => {
+const starTex = shared(128, 128, (g) => {
     g.translate(64, 64); for (const [len, wide] of [[62, 5], [26, 4]]) { for (let i = 0; i < 4; i++) { const l = g.createLinearGradient(0, 0, len, 0); l.addColorStop(0, "rgba(255,255,255,1)"); l.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = l; g.beginPath(); g.moveTo(0, -wide); g.lineTo(len, 0); g.lineTo(0, wide); g.fill(); g.rotate(Math.PI / 2); } g.rotate(Math.PI / 4); }
 });
 export function star() { return new T.Sprite(new T.SpriteMaterial({ map: starTex, color: "#fffaf0", blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true })); }
@@ -170,7 +243,7 @@ export function glow(colour, size, strength = 1) {
     const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: new T.Color(colour).multiplyScalar(strength), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
     s.scale.setScalar(size); return s;
 }
-const shadowTex = paint(64, 64, (g) => {
+const shadowTex = shared(64, 64, (g) => {
     const s = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     s.addColorStop(0, "rgba(0,0,0,.75)"); s.addColorStop(.5, "rgba(0,0,0,.35)"); s.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = s; g.fillRect(0, 0, 64, 64);
@@ -204,10 +277,20 @@ export function env(name, lights) {
 }
 
 // ---------- the beard ----------
-// Eleven aligned photos: 0 is razor sharp, 10 has its own postcode.
-const HEADS = Array.from({ length: 11 }, (_, i) => `h${i}.webp`);
-export const headTex = HEADS.map((n) => tex(n));
-export const headImg = HEADS.map((n) => { const i = new Image(); i.src = "img/" + n; return i; });
+// Eleven aligned photos: 0 is razor sharp, 10 has its own postcode. Small ones (s) to start with, swapped for big ones (h) behind a card once those have arrived.
+export const HEADS = Array.from({ length: 11 }, (_, i) => `s${i}.webp`);
+export const headTex = HEADS.map((n) => { const t = keepTex(new T.Texture()); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; return t; });
+export const headImg = HEADS.map(() => null);
+const arrived = new Map();
+function setHead(i, image) { headImg[i] = image; const t = headTex[i]; t.dispose(); t.image = image; t.needsUpdate = true; icon.drawn = -1; }
+function sharpen() { arrived.forEach((image, i) => setHead(i, image)); arrived.clear(); }
+// The heads for a scene, small, by number. They fill themselves in as they arrive.
+export const heads = (from, to) => HEADS.slice(from, to + 1).map((n) => { const i = HEADS.indexOf(n); if (!headImg[i]) photo(n).ready.then((image) => { if (!headImg[i]) setHead(i, image); }); return n; });
+// The big ones are only worth fetching for a sharp screen and a decent connection.
+export function bigHeads() {
+    const net = navigator.connection || {}; if (net.saveData || /2g|3g/.test(net.effectiveType || "") || plain() || innerHeight * Math.min(2, devicePixelRatio || 1) * .66 < 560) return;
+    HEADS.forEach((_, i) => { const n = `h${i}.webp`; later([n]); }); const watch = setInterval(() => { let left = 0; HEADS.forEach((_, i) => { const p = photos[`h${i}.webp`]; if (!p || !p.done) left++; else if (!p.used) { p.used = true; arrived.set(i, p.image); } }); if (!left) clearInterval(watch); }, 500);
+}
 // low: how much of the gauge belongs to stages 0 to 7. On the road the beard only moves between 7 and 10, so that part gets most of the bar.
 // wild: 0 to 1 while it takes over at the end of a lost round. risk: he can lose right now. pulse: a flash of red (above 0) or green (below 0) on the big head.
 export const beard = { level: .3, stage: 7.8, shown: 7.8, mm: 0, low: .15, risk: false, pulse: 0, wild: 0 };
@@ -234,7 +317,7 @@ function bobIcon(dt) {
     if (Math.abs(beard.shown - icon.drawn) > .015) {
         icon.drawn = beard.shown;
         const g = pen(icon.c), i = Math.floor(beard.shown), f = beard.shown - i, W = icon.c.width, H = icon.c.height;
-        if (!headImg[i].complete || !headImg[Math.min(10, i + 1)].complete) { icon.drawn = -1; return; }
+        if (!headImg[i] || !headImg[Math.min(10, i + 1)]) { icon.drawn = -1; return; }
         g.clearRect(0, 0, W, H); g.globalAlpha = 1; g.drawImage(headImg[i], 0, 0, W, H);
         if (f > .01) { g.globalAlpha = f; g.drawImage(headImg[Math.min(10, i + 1)], 0, 0, W, H); }
         const n = Math.round(beard.shown), name = $("fuzzname"), k = clamp(along(beard.shown), .02, .98);
@@ -303,11 +386,38 @@ export function makeHead(height = 1.25) {
 }
 
 // ---------- vinyl toy people ----------
-export const vinyl = (color, o = {}) => new T.MeshPhysicalMaterial({ color, roughness: .48, clearcoat: .5, clearcoatRoughness: .28, ...o });
+// Toys are put together from dozens of little parts, and every part is a separate job for the phone. This joins up all the parts that never move against each other, with their colours painted on.
+// Groups marked as a joint (arms, legs, heads) stay free to move, and a part marked loose is left alone.
+export const joint = (g) => { g.userData.joint = true; return g; };
+const kind = (o, m) => [m.type, m.roughness, m.metalness, m.clearcoat, m.clearcoatRoughness, m.envMapIntensity, m.map && m.map.id, m.bumpMap && m.bumpMap.id, m.bumpScale, m.emissiveMap && m.emissiveMap.id, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.side, m.transparent, m.opacity, m.alphaTest, m.depthWrite, m.blending, m.fog, m.toneMapped, m.vertexColors, o.renderOrder, o.castShadow, o.receiveShadow].join();
+export function fuse(root) {
+    const sets = new Map(), add = (o, own, at) => {
+        const m = o.material, g = o.geometry;
+        if (o.isMesh && !o.isInstancedMesh && !o.userData.loose && !o.children.length && !Array.isArray(m) && !m.isShaderMaterial && !m.userData.keep && !m.vertexColors && g.attributes.uv && g.attributes.normal && at.determinant() > 0) { const k = own.id + ":" + kind(o, m); if (!sets.has(k)) sets.set(k, []); sets.get(k).push([o, own, at]); }
+        o.children.forEach((c) => { c.updateMatrix(); if (c.userData.joint) add(c, c, new T.Matrix4()); else add(c, own, at.clone().multiply(c.matrix)); });
+    };
+    add(root, root, new T.Matrix4());
+    sets.forEach((list) => {
+        if (list.length < 2) return; const first = list[0][0], same = list.every(([o]) => o.material.color.equals(first.material.color)), parts = list.map(([o, , at]) => [o.geometry.clone().applyMatrix4(at), o.material.color]);
+        const n = parts.reduce((k, [g]) => k + g.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = same ? null : new Float32Array(n * 3), index = []; let v = 0;
+        for (const [g, c] of parts) {
+            const a = g.attributes, count = a.position.count; pos.set(a.position.array, v * 3); nor.set(a.normal.array, v * 3); uv.set(a.uv.array, v * 2); if (col) for (let i = v; i < v + count; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+            if (g.index) for (let i = 0; i < g.index.count; i++) index.push(g.index.array[i] + v); else for (let i = 0; i < count; i++) index.push(i + v); v += count;
+        }
+        const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("normal", new T.BufferAttribute(nor, 3)); geo.setAttribute("uv", new T.BufferAttribute(uv, 2)); if (col) geo.setAttribute("color", new T.BufferAttribute(col, 3)); geo.setIndex(new T.BufferAttribute(n > 65535 ? new Uint32Array(index) : new Uint16Array(index), 1));
+        const mat = same ? first.material : first.material.clone(); if (!same) { mat.color.set("#fff"); mat.vertexColors = true; }
+        const one = new T.Mesh(geo, mat); one.castShadow = first.castShadow; one.receiveShadow = first.receiveShadow; one.renderOrder = first.renderOrder; list.forEach(([o]) => o.parent.remove(o)); list[0][1].add(one);
+    });
+    return root;
+}
+export const vinyl = (color, o = {}) => {
+    if (!plain()) return new T.MeshPhysicalMaterial({ color, roughness: .48, clearcoat: .5, clearcoatRoughness: .28, ...o });
+    const { clearcoat, clearcoatRoughness, ...rest } = o; return new T.MeshStandardMaterial({ color, roughness: .42, ...rest }); // no lacquer: half the work per pixel
+};
 export const mesh = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; return m; };
 export const box = (w, h, d, r = .03, s = 3) => new T.RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
 
-const fabric = paint(128, 128, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const v = 118 + ((x + y) % 4 ? 0 : 18) + rand(-14, 14); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); } }, { srgb: false, repeat: [7, 7] });
+const fabric = shared(128, 128, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const v = 118 + ((x + y) % 4 ? 0 : 18) + rand(-14, 14); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); } }, { srgb: false, repeat: [7, 7] });
 
 export function makeFigure({ top = "#c9b0dc", legs = "#1d2027", skin = "#c98f6c", shoes = "#f3f3f0", sole = "#ffffff", apron, collar = true } = {}) {
     const g = new T.Group(), parts = {};
@@ -320,14 +430,14 @@ export function makeFigure({ top = "#c9b0dc", legs = "#1d2027", skin = "#c98f6c"
         const a = mesh(new T.CylinderGeometry(.247, .275, .5, 32, 1, true, -1.15, 2.3), new T.MeshPhysicalMaterial({ color: apron, roughness: .55, clearcoat: .3, side: T.DoubleSide }), 0, .5, 0); a.scale.z = .84; g.add(a);
     }
     for (const side of [-1, 1]) {
-        const arm = new T.Group(); arm.position.set(side * .205, .755, 0);
+        const arm = joint(new T.Group()); arm.position.set(side * .205, .755, 0);
         const sleeve = mesh(new T.CapsuleGeometry(.068, .12, 6, 16), cloth, 0, -.075, 0); arm.add(sleeve);
-        const fore = new T.Group(); fore.position.y = -.17; arm.add(fore);
+        const fore = joint(new T.Group()); fore.position.y = -.17; arm.add(fore);
         fore.add(mesh(new T.CapsuleGeometry(.044, .12, 6, 14), flesh, 0, -.05, 0));
         const hand = mesh(new T.SphereGeometry(.058, 18, 14), flesh, 0, -.15, 0); hand.scale.set(.8, 1.1, .95); fore.add(hand);
         fore.add(mesh(new T.CapsuleGeometry(.018, .035, 4, 8), flesh, -side * .035, -.135, .035));
         arm.rotation.z = side * .11; g.add(arm); parts[side < 0 ? "armL" : "armR"] = arm; parts[side < 0 ? "foreL" : "foreR"] = fore;
-        const leg = new T.Group(); leg.position.set(side * .105, .38, 0);
+        const leg = joint(new T.Group()); leg.position.set(side * .105, .38, 0);
         leg.add(mesh(new T.CapsuleGeometry(.088, .2, 6, 18), denim, 0, -.14, 0));
         const shoe = new T.Group(); shoe.position.set(0, -.335, .035);
         shoe.add(mesh(box(.135, .032, .25, .016), vinyl(sole), 0, -.026, 0));
@@ -351,7 +461,7 @@ export function makeFigure({ top = "#c9b0dc", legs = "#1d2027", skin = "#c98f6c"
 
 // Sammer: toy body, real head.
 export function makeSammer(scene, scale = .82, big = 1.28) {
-    const fig = makeFigure(), root = new T.Group(); root.scale.setScalar(scale);
+    const fig = makeFigure(), root = new T.Group(); fuse(fig.group); root.scale.setScalar(scale);
     const lean = new T.Group(); root.add(lean); lean.add(fig.group);
     const shadow = blob(1.15); root.add(shadow);
     const head = makeHead(big * scale); scene.add(root, head.mesh);
@@ -405,7 +515,7 @@ export function makeBarber() {
         f.brows[0].position.y = .088; f.brows[0].rotation.z = Math.PI / 2 - .2; f.brows[1].position.y = .128; f.brows[1].rotation.z = Math.PI / 2 - .32; lips.position.x = .02 + look * .006; lips.rotation.z = Math.PI / 2 + .2;
     };
     const chain = mesh(new T.TorusGeometry(.105, .011, 8, 40), new T.MeshStandardMaterial({ color: "#ffc94a", metalness: 1, roughness: .18 }), 0, .8, .02); chain.rotation.x = 1.25; f.group.add(chain);
-    f.group.add(h); f.head = h; return f;
+    f.group.add(h); f.head = joint(h); [...f.pupils, ...f.brows, ...lids, smile, lips].forEach((m) => { m.userData.loose = true; }); fuse(f.group); return f;
 }
 
 // A shaped beard, painted in degrees round the face so the cheek line and moustache come out crisp.
@@ -426,7 +536,7 @@ const checks = {};
 const cloth = (kind) => checks[kind] || (checks[kind] = paint(64, 64, (g) => { g.fillStyle = "#f7f4ee"; g.fillRect(0, 0, 64, 64); if (kind === "plain") return; g.fillStyle = "#c4202c"; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) { g.fillRect(x * 16 + 2, y * 16 + 2, 12, 12); g.fillRect(x * 16 + 6, y * 16 - 2, 4, 20); } }, { repeat: [9, 5] }));
 // wrap: "check" or "plain" for a ghutra with a black agal. robe: a thobe down to the ankles.
 export function makePerson({ skin = "#d7a383", hair = "#2a1a12", style = "short", beard: chin = false, sharp = false, wrap = "", robe = "", chain = false, stern = false, clip = false, lanyard, ...body } = {}) {
-    if (robe) { body.top = robe; body.legs = robe; } const f = makeFigure({ skin, ...body }), flesh = vinyl(skin), hm = vinyl(hair, { roughness: .4 }), h = new T.Group(); h.position.set(0, 1.1, .01); f.head = h;
+    if (robe) { body.top = robe; body.legs = robe; } const f = makeFigure({ skin, ...body }), flesh = vinyl(skin), hm = vinyl(hair, { roughness: .4 }), h = new T.Group(); h.position.set(0, 1.1, .01); f.head = joint(h);
     const skull = mesh(new T.SphereGeometry(.24, 28, 22), flesh); skull.scale.set(.92, 1.1, .95); h.add(skull);
     if (style === "scarf") { const s = mesh(new T.SphereGeometry(.275, 32, 24, .95, Math.PI * 2 - 1.9), hm, 0, 0, -.015); s.rotation.y = Math.PI / 2; s.scale.set(1, 1.12, 1); h.add(s); h.add(mesh(new T.SphereGeometry(.27, 28, 12, 0, Math.PI * 2, 0, .95), hm, 0, .02, 0)); h.add(mesh(new T.CylinderGeometry(.13, .24, .2, 24), hm, 0, -.27, .01)); }
     else {
@@ -453,7 +563,7 @@ export function makePerson({ skin = "#d7a383", hair = "#2a1a12", style = "short"
         const board = mesh(box(.3, .4, .02, .01), new T.MeshStandardMaterial({ map: paint(96, 128, (g) => { g.fillStyle = "#e23b33"; g.fillRect(0, 0, 96, 128); g.fillStyle = "#fff"; g.font = '900 19px Montserrat, sans-serif'; ["RENT", "A FLAT", "TODAY"].forEach((t, i) => g.fillText(t, 8, 30 + i * 21)); g.fillRect(8, 100, 50, 4); }) }), 0, .6, .36); board.rotation.x = -.2; f.group.add(board);
         f.parts.armL.rotation.x = f.parts.armR.rotation.x = -.9; f.parts.foreL.rotation.x = f.parts.foreR.rotation.x = -.5;
     }
-    return f;
+    fuse(f.group); return f;
 }
 export const makeAgent = () => makePerson({ top: "#d9352f", legs: "#1c2030", shoes: "#3a2417", sole: "#21150d", hair: pick(["#6a4425", "#1d1512", "#b98a4a"]), skin: pick(["#e0ae8d", "#8d5a3b", "#c98f6c"]), style: pick(["quiff", "short", "bun"]), clip: true });
 export const makeMum = () => makePerson({ top: "#f08aa0", legs: "#f08aa0", shoes: "#fff", sole: "#f6c9d3", hair: "#1c1312", skin: "#c08a64", style: "bun" });
@@ -564,15 +674,7 @@ export const buzzPhone = (p) => { try { if (navigator.vibrate) navigator.vibrate
 
 // ---------- words on screen ----------
 // Every speaker has a face, a colour and a side: Sammer on the left, everyone else on the right.
-const faces = {}; let lineTimer = 0;
-export function portrait(name, fig, y = 1.12) {
-    if (faces[name]) return; const s = new T.Scene(), c = new T.PerspectiveCamera(26, 1, .1, 20), rt = new T.WebGLRenderTarget(160, 160), px = new Uint8Array(160 * 160 * 4);
-    s.environment = env("studio"); s.environmentIntensity = .7; s.add(fig.group, new T.HemisphereLight("#fff", "#998", 1.6)); fig.group.position.set(0, 0, 0); fig.group.rotation.y = -.25; c.position.set(0, y + .02, 1.75); c.lookAt(0, y, 0);
-    renderer.setRenderTarget(rt); renderer.setClearColor("#000", 0); renderer.clear(); renderer.render(s, c); renderer.readRenderTargetPixels(rt, 0, 0, 160, 160, px); renderer.setRenderTarget(null); renderer.setClearColor("#000", 1);
-    const cv = document.createElement("canvas"); cv.width = cv.height = 160; const g = cv.getContext("2d"), im = g.createImageData(160, 160);
-    for (let r = 0; r < 160; r++) for (let x = 0; x < 160; x++) { const a = ((159 - r) * 160 + x) * 4, b = (r * 160 + x) * 4; for (let k = 0; k < 3; k++) im.data[b + k] = 255 * (px[a + k] / 255) ** .4545; im.data[b + 3] = px[a + 3]; }
-    g.putImageData(im, 0, 0); faces[name] = cv.toDataURL(); rt.dispose(); dispose(s);
-}
+const faces = { Mum: "img/face-mum.webp", Barber: "img/face-barber.webp", Khalid: "img/face-khalid.webp" }; let lineTimer = 0;
 export function line(who, text, secs = 3.2) {
     const el = $("line"); clearTimeout(lineTimer); el.dataset.who = who; $("who").textContent = who; $("said").textContent = text;
     $("face").src = who === "Sammer" ? `img/${HEADS[Math.round(beard.stage)]}` : faces[who] || ""; $("face").hidden = who !== "Sammer" && !faces[who];
@@ -640,12 +742,12 @@ export function hideButton() { $("action").hidden = $("choice").hidden = true; $
 const clearStage = () => { beard.risk = false; cutSound(); hint(""); hushLine(); pad(null); trip(null); sides(null); hand(null); $("bat").hidden = true; $("pops").textContent = ""; };
 // After a lost round there is no roundel. A notice gets slapped up with his face on it, and it stays up until he agrees to a trim.
 export async function barred({ back, shut }) {
-    const b = $("bum"), face = $("mug"), go = $("retrim"); clearStage(); face.src = "img/h10.webp"; $("back").textContent = back; b.className = ""; go.disabled = false; b.hidden = false; void b.offsetWidth; b.className = "up"; hiss(.22, { f: 900, to: 300, v: .3 });
+    const b = $("bum"), face = $("mug"), go = $("retrim"); clearStage(); face.src = "img/s10.webp"; $("back").textContent = back; b.className = ""; go.disabled = false; b.hidden = false; void b.offsetWidth; b.className = "up"; hiss(.22, { f: 900, to: 300, v: .3 });
     await wait(.4); tone(70, .3, { type: "square", to: 40, v: .2 }); if (current) current.tick = () => {}; if (shut) shut();
     await wait(.5); tone(110, .22, { type: "square", to: 45, v: .28 }); hiss(.12, { f: 500, v: .4 }); buzzPhone(70);
     const pressed = new Promise((r) => { go.onclick = () => { go.onclick = null; go.disabled = true; r(); }; });
     return async () => {
-        await pressed; const z = buzz(); z.set(.12); face.classList.add("buzz"); await wait(.7); z.stop(); face.classList.remove("buzz"); face.src = "img/h8.webp"; tone(880, .16, { type: "triangle", v: .16 }); await wait(.55);
+        await pressed; const z = buzz(); z.set(.12); face.classList.add("buzz"); await wait(.7); z.stop(); face.classList.remove("buzz"); face.src = "img/s8.webp"; tone(880, .16, { type: "triangle", v: .16 }); await wait(.55);
         b.className = "up off"; hiss(.4, { f: 1500, to: 300, v: .12 }); await wait(.5); b.hidden = true;
     };
 }
@@ -655,7 +757,7 @@ export async function interlude({ img, title, text, from = 0, to = from, secs = 
     const hole = (r) => { $("shade").style.setProperty("--r", r + "px"); ring.style.width = ring.style.height = 2 * r + "px"; ring.style.borderWidth = Math.min(r * .19, r0 * .3) + "px"; };
     const stops = mapStops(), x = (i) => stops[i].offsetLeft + stops[i].offsetWidth / 2;
     clearStage(); c.hidden = false; $("map").hidden = !map; hole(R); disc.style.opacity = 0; disc.style.width = disc.style.height = 2 * r0 + "px";
-    $("cardimg").style.backgroundImage = img.startsWith("data:") ? `url(${img})` : `url(img/${img})`; $("cardtitle").textContent = title; $("cardtext").textContent = text || "";
+    $("cardimg").style.backgroundImage = `url(img/${img})`; photo(img); $("cardtitle").textContent = title; $("cardtext").textContent = text || "";
     head.src = `img/${HEADS[Math.round(beard.stage)]}`; head.style.transition = "none"; head.style.transform = `translateX(${x(from)}px)`; stops.forEach((li, i) => li.classList.toggle("done", i < from || i < to));
     hiss(.5, { f: 300, to: 1500, v: .12 }); await tween(.62, (k) => { hole(lerp(R, r0, k)); disc.style.opacity = clamp((k - .5) * 2); }); if (current) current.tick = () => {}; if (shut) shut();
     // A stop that turned out to be something else gets crossed out and renamed before he moves on.

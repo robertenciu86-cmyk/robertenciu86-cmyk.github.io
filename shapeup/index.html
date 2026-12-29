@@ -17,8 +17,15 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="font" type="font/woff2" href="hammersmith.woff2" crossorigin>
-    <link rel="preload" as="image" href="img/title.jpg">
+    <link rel="preload" as="image" href="img/title.webp" fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="anton.woff2" crossorigin>
+    <link rel="modulepreload" href="title.js">
     <link rel="modulepreload" href="three.js">
+    <link rel="modulepreload" href="game.js">
+    <link rel="modulepreload" href="engine.js">
+    <link rel="modulepreload" href="levels.js">
+    <link rel="modulepreload" href="props.js">
+    <link rel="modulepreload" href="detour.js">
     <style>
         :root { --navy: #0019a8; --deep: #0b1230; --lilac: #d9c2ee; --amber: #ffb000; --red: #dc241f; --good: #38c172; }
         * { box-sizing: border-box; }
@@ -149,7 +156,7 @@
         @keyframes slam { 0% { opacity: 0; transform: scale(2.6); } }
         #line[data-who="Rob"] { --c: #6b3414; } #line[data-who="Ridwan"] { --c: #a8320a; }
 
-        #load { width: min(60vw, 240px); height: 6px; margin: 26px auto 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.22); } #load i { display: block; height: 100%; background: var(--amber); transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
+        #load { width: min(60vw, 240px); height: 6px; margin: 26px auto 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.22); } #loadword { min-height: 1.4em; margin: 9px 0 0; font-size: .95rem; color: var(--lilac); } #load i { display: block; height: 100%; background: var(--amber); transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
 
         #title, #end { position: fixed; inset: 0; overflow: hidden; background: var(--deep); }
         /* Scene change: the view closes into a roundel */
@@ -191,6 +198,7 @@
         h1 b { position: absolute; z-index: 1; left: 50%; top: 0; padding: 4px 15px 6px; font-weight: 400; font-size: clamp(1.35rem, 6.4vw, 2rem); background: var(--red); transform: translate(-50%, -34%) rotate(-3.5deg); box-shadow: 0 4px 0 #8e130f, 0 8px 18px rgba(0,0,0,.45); }
         .copy p { margin: 12px auto 18px; max-width: 25em; font-size: 1.08rem; }
         .copy .big { margin: 0 auto 14px; }
+        .big.busy { background: linear-gradient(100deg, #dc241f 40%, #f2605b 50%, #dc241f 60%) 0 0/250% 100%; animation: busy 1.3s linear infinite; } @keyframes busy { from { background-position: 125% 0; } to { background-position: -25% 0; } }
         .copy a, #end a, summary { color: var(--lilac); font-size: .95rem; }
         details { margin-top: 12px; font-size: .8rem; } details[open] { max-height: 34vh; overflow: auto; text-align: left; } summary { cursor: pointer; padding: 6px; text-align: center; }
         details a { font-size: inherit; } details ul { margin: 4px 0; padding-left: 18px; }
@@ -235,7 +243,7 @@
         <canvas id="bob" width="312" height="387" role="img" aria-label="Sammer's current beard"></canvas>
         <div id="meter">
             <p>Beard: <span id="fuzzname">scruffy</span></p>
-            <div class="gauge"><img src="img/h0.webp" alt="Sharp"><div class="bar"><div id="fill"></div><i id="dot"></i><span id="note"></span></div><img src="img/h10.webp" alt="Feral"></div>
+            <div class="gauge"><img src="img/t0.webp" alt="Sharp"><div class="bar"><div id="fill"></div><i id="dot"></i><span id="note"></span></div><img src="img/t10.webp" alt="Feral"></div>
         </div>
         <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
     </div>
@@ -252,13 +260,13 @@
     <div id="pad" hidden><i><svg class="feet" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><ellipse cx="8" cy="9.500" rx="3" ry="4.600"/><ellipse cx="8.300" cy="17" rx="2.100" ry="2.300"/><ellipse cx="16" cy="6.500" rx="3" ry="4.600"/><ellipse cx="15.700" cy="14" rx="2.100" ry="2.300"/></svg><svg class="eye" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3.300" fill="#fff"/></svg></i><span id="padword"></span></div>
     <div id="warn" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3.300" fill="#fff"/></svg><span></span></div>
     <div id="card" hidden><div id="shade"></div><div id="disc"><div id="cardimg"></div></div><div id="ring"></div><div id="sign"><h2 id="cardtitle"></h2></div>
-        <div id="under"><p id="cardtext" dir="auto"></p><div id="map" aria-hidden="true"><img id="token" alt=""><ol><li>The park</li><li>Wembley Park</li><li>Baker Street</li><li>Edgware Road</li><li>The barbers</li></ol></div><div id="load" hidden role="progressbar" aria-label="Loading"><i></i></div></div></div>
+        <div id="under"><p id="cardtext" dir="auto"></p><div id="map" aria-hidden="true"><img id="token" alt=""><ol><li>The park</li><li>Wembley Park</li><li>Baker Street</li><li>Edgware Road</li><li>The barbers</li></ol></div><div id="load" hidden role="progressbar" aria-label="Loading"><i></i></div><p id="loadword" role="status"></p></div></div>
     <div id="bum" role="alert" hidden><div id="poster"><div id="photo"><img id="mug" alt=""><span lang="ar" aria-hidden="true">ممنوع</span></div><div><h2>You're a bum!</h2><p>Your unkempt beard got you ostracised by the Edgware Road Arabs.</p><p id="back"></p></div></div><button id="retrim" class="big" type="button">Trim it and try again</button></div>
     <div id="stuffed" role="status" hidden><h2></h2><p></p></div>
     <button id="action" class="big" type="button" hidden></button>
 
     <main id="title">
-        <div class="plate"><img src="img/title.jpg" alt=""><img id="giant" src="img/titlehead.webp" alt="Sammer's enormous head rising over Wembley Park station"></div>
+        <div class="plate"><img src="img/title.webp" alt="" fetchpriority="high"><img id="giant" src="img/titlehead.webp" alt="Sammer's enormous head rising over Wembley Park station"></div>
         <div class="copy">
             <h1 aria-label="Sammer's Shape Up"><b aria-hidden="true">Sammer's</b><canvas id="logo" aria-hidden="true"></canvas></h1>
             <p>His beard is out of hand and people are starting to notice. Get him from Wembley to the best barbers on Edgware Road.</p>
@@ -294,14 +302,17 @@
         </div>
     </section>
     <script>
-        // Before the game has loaded: say so if this browser cannot draw it, and remember an early tap.
+        // Before the game has loaded: remember an early tap, and say so if it cannot load or this browser cannot draw it.
         (function () {
-            var go = document.getElementById("go"), gl = null; try { gl = document.createElement("canvas").getContext("webgl2"); } catch (e) { /* none */ }
-            if (!gl) { go.hidden = true; document.querySelector(".copy p").textContent = "This browser can't draw the game. Try it in Chrome or Safari on your phone."; return; }
-            var lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
-            go.onclick = function () { go.dataset.early = 1; go.textContent = "Loading…"; };
+            var go = document.getElementById("go"), words = document.querySelector(".copy p");
+            go.onclick = function () { go.dataset.early = 1; go.textContent = "Loading…"; go.classList.add("busy"); };
+            window.unloaded = function (e) {
+                go.classList.remove("busy"); if (!window.WebGL2RenderingContext || /webgl/i.test(e && e.message)) { go.hidden = true; words.textContent = "This browser can't draw the game. Try it in Chrome or Safari on your phone."; return; }
+                words.textContent = "The game didn't load. Check your signal and try again."; go.textContent = "Try again"; go.onclick = function () { location.reload(); };
+            };
         })();
     </script>
-    <script type="module" src="game.js"></script>
+    <script type="module">import { hairyTitle } from "./title.js"; hairyTitle(document.getElementById("logo"), () => !document.getElementById("title").classList.contains("off"));</script>
+    <script type="module">import("./game.js").catch(window.unloaded);</script>
 </body>
 </html>

@@ -13,12 +13,15 @@ const track = () => { beard.risk = beard.level < 1; tally.worst = Math.max(tally
 const NIGHT = { base: "#05070f", boxes: [[0, 6, -4, 6, .4, 2, "#ffc27a", 5], [-6, 2, 0, .3, 3, 8, "#ff3b5c", 2.2], [6, 2, 0, .3, 3, 8, "#36d1ff", 2.2], [0, 3, 7, 5, 2, .3, "#8f7bff", 1.6]] };
 const DUSK = { base: "#29446f", boxes: [[0, 9, 0, 16, .3, 16, "#6f9fe0", 1.5], [0, 1, -9, 18, 1.4, .3, "#ffb884", 2.2], [-7, 3, 3, .3, 4, 5, "#ffd9a6", 1.6]] };
 
+// Work that can be done while the title is showing: the finishing effects, then the reflections for the first scene
+export const prime = async () => { await wait(.4); E.prime(); await wait(.4); P.env("night", NIGHT); };
+
 // ---------- 1. "the park" ----------
 // Everything that would give it away (house, hedges, gate, bins) stays hidden until the light comes on.
 export async function lawn(ready) {
     const s = new T.Scene(), cam = camera(46, 0, 1.15, 3.5, 0, 1.25, -4), home = new T.Group(), park = new T.Group(); home.visible = false; s.add(home, park);
     const dark = new T.Color("#060a18"), dusk = new T.Color("#5a6f97"); s.background = dark.clone(); s.fog = new T.Fog("#0a1228", 6, 20); s.environment = P.env("night", NIGHT); s.environmentIntensity = .35;
-    const house = new T.Mesh(new T.PlaneGeometry(24, 13.7), new T.MeshBasicMaterial({ map: tex("house.jpg"), color: "#000", fog: false })); house.position.set(1.63, 5.62, -9.6); home.add(house);
+    const house = new T.Mesh(new T.PlaneGeometry(24, 13.7), new T.MeshBasicMaterial({ map: tex("house.webp"), color: "#000", fog: false })); house.position.set(1.63, 5.62, -9.6); home.add(house);
     const soil = mesh(new T.PlaneGeometry(60, 60), std({ color: "#16240f", roughness: 1 }), 0, -.01, -20, false); soil.rotation.x = -Math.PI / 2; s.add(soil);
     const slab = E.paint(256, 1024, (g, w, h) => { g.fillStyle = "#4a4743"; g.fillRect(0, 0, w, h); for (let y = 0; y < 12; y++) { const v = rand(128, 156) | 0; g.fillStyle = `rgb(${v},${v - 6},${v - 14})`; g.fillRect(6, y * 85.3 + 5, w - 12, 76); } E.speckle(g, w, h, 6000, ["rgba(0,0,0,.18)", "rgba(255,255,255,.12)", "rgba(70,90,50,.3)"], 3); });
     const path = mesh(new T.PlaneGeometry(1.25, 11), std({ map: slab, roughness: .8 }), 0, .02, -4.2, false); path.rotation.x = -Math.PI / 2; home.add(path);
@@ -29,8 +32,8 @@ export async function lawn(ready) {
     const blade = new T.BufferGeometry(); blade.setAttribute("position", new T.Float32BufferAttribute([-.017, 0, 0, .017, 0, 0, -.011, .1, .012, .011, .1, .012, 0, .21, .045], 3)); blade.setAttribute("normal", new T.Float32BufferAttribute([0, .8, .6, 0, .8, .6, 0, .8, .6, 0, .8, .6, 0, .8, .6], 3)); blade.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]);
     const gm = std({ color: "#ffffff", roughness: .75, side: T.DoubleSide }), wind = { value: 0 };
     gm.onBeforeCompile = (sh) => { sh.uniforms.wind = wind; sh.vertexShader = "uniform float wind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position; float wv = sin(wind*1.7 + instanceMatrix[3].x*1.6 + instanceMatrix[3].z*1.1); transformed.x += wv*position.y*position.y*1.7;"); };
-    const N = 24000, grass = new T.InstancedMesh(blade, gm, N), m = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), c = new T.Color();
-    for (let i = 0; i < N; i++) { const side = Math.random() < .5 ? -1 : 1, x = side * (.62 + Math.random() ** 1.25 * 4.6), z = rand(-9, 1.5); eu.set(rand(-.25, .25), rand(0, 6.28), rand(-.25, .25)); const k = rand(.75, 1.5); m.compose(new T.Vector3(x, 0, z), q.setFromEuler(eu), new T.Vector3(k, k * rand(.8, 1.25), k)); grass.setMatrixAt(i, m); grass.setColorAt(i, c.setHSL(rand(.24, .31), rand(.45, .68), rand(.2, .36))); }
+    const N = E.plain() ? 13000 : 24000, thick = E.plain() ? 1.3 : 1, grass = new T.InstancedMesh(blade, gm, N), m = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), c = new T.Color();
+    for (let i = 0; i < N; i++) { const side = Math.random() < .5 ? -1 : 1, x = side * (.62 + Math.random() ** 1.25 * 4.6), z = rand(-9, 1.5); eu.set(rand(-.25, .25), rand(0, 6.28), rand(-.25, .25)); const k = rand(.75, 1.5); m.compose(new T.Vector3(x, 0, z), q.setFromEuler(eu), new T.Vector3(k * thick, k * rand(.8, 1.25), k)); grass.setMatrixAt(i, m); grass.setColorAt(i, c.setHSL(rand(.24, .31), rand(.45, .68), rand(.2, .36))); }
     grass.receiveShadow = true; grass.frustumCulled = false; s.add(grass);
 
     const leafGeo = new T.PlaneGeometry(.1, .13), leaves = new T.InstancedMesh(leafGeo, std({ color: "#fff", roughness: .6, side: T.DoubleSide }), 7000);
@@ -135,14 +138,14 @@ export async function run(kind, ready) {
     let back;
     if (park) {
         const fade = E.paint(256, 256, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "multiply"; for (const [x0, y0, x1, y1] of [[0, 0, 34, 0], [w, 0, w - 34, 0], [0, 0, 0, 22]]) { const l = g.createLinearGradient(x0, y0, x1, y1); l.addColorStop(0, "#000"); l.addColorStop(1, "#fff"); g.fillStyle = l; g.fillRect(0, 0, w, h); } }, { srgb: false });
-        back = new T.Mesh(new T.PlaneGeometry(48, 64), new T.MeshBasicMaterial({ map: tex("dream.jpg"), alphaMap: fade, transparent: true, fog: false, depthWrite: false })); back.renderOrder = -3; s.add(back);
+        back = new T.Mesh(new T.PlaneGeometry(48, 64), new T.MeshBasicMaterial({ map: tex("dream.webp"), alphaMap: fade, transparent: true, fog: false, depthWrite: false })); back.renderOrder = -3; s.add(back);
         const sky = new T.Mesh(new T.PlaneGeometry(150, 66), new T.MeshBasicMaterial({ map: tex("towers.webp"), transparent: true, color: "#9db4dd", fog: false, depthWrite: false })); sky.position.set(-6, 26, -195); sky.renderOrder = -4; s.add(sky);
         for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; const t = P.tower(rand(20, 40)); t.position.x = sd * rand(15, 18); recycle(t, -Math.floor(i / 2) * 19 - 4, 114); }
         for (let i = 0; i < 14; i++) { const sd = i % 2 ? 1 : -1, k = i >> 1, l = P.banner(k % 6 + (sd > 0 ? 3 : 0), sd); l.position.x = sd * 2.75; recycle(l, -k * 12.6, 88.2); }
         for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1, l = P.fairyTree(); l.position.x = sd * 5.6; recycle(l, -Math.floor(i / 2) * 15 - 7.5, 90); }
     } else {
         // Real Edgware Road shopfronts, mirrored under a wet, see-through road.
-        const shops = [["albalad.jpg", 6.8, 5.0], ["ernight.jpg", 6.2, 4.75], ["spits.jpg", 3.6, 4.65], ["aldar.jpg", 7.2, 4.7]], wall = std({ map: P.bricks("#6b4436", "#7d5242", "#3b2c28"), roughness: .95 }), signs = [["شاورما", "SHAWARMA", "#ff3b30"], ["شيشة", "SHISHA", "#24b8ff"], ["عصير", "FRESH JUICE", "#38e07b"], ["مفتوح", "OPEN LATE", "#ff5fc4"], ["كباب", "KEBAB", "#ff9a1f"], ["بقلاوة", "BAKLAVA", "#ffd23b"], ["أهلاً وسهلاً", "WELCOME", "#2de2c0"]];
+        const shops = [["albalad.webp", 6.8, 5.0], ["ernight.webp", 6.2, 4.75], ["spits.webp", 3.6, 4.65], ["aldar.webp", 7.2, 4.7]], wall = std({ map: P.bricks("#6b4436", "#7d5242", "#3b2c28"), roughness: .95 }), signs = [["شاورما", "SHAWARMA", "#ff3b30"], ["شيشة", "SHISHA", "#24b8ff"], ["عصير", "FRESH JUICE", "#38e07b"], ["مفتوح", "OPEN LATE", "#ff5fc4"], ["كباب", "KEBAB", "#ff9a1f"], ["بقلاوة", "BAKLAVA", "#ffd23b"], ["أهلاً وسهلاً", "WELCOME", "#2de2c0"]];
         wall.map.wrapS = wall.map.wrapT = T.RepeatWrapping; wall.map.repeat.set(4, 4); wall.userData.keep = false;
         const winLit = new T.MeshBasicMaterial({ color: new T.Color("#ffca85").multiplyScalar(.95) }), winOff = std({ color: "#0c1220", roughness: .1 });
         for (const sd of [-1, 1]) {
@@ -150,14 +153,14 @@ export async function run(kind, ready) {
             while (z > 6 - span + 1) {
                 const [img, w0, h] = shops[(decor.length + (sd > 0 ? 2 : 0)) % 4], w = Math.min(w0, z - 6 + span), unit = new T.Group();
                 for (const flip of [1, -1]) {
-                    const mat = new T.MeshBasicMaterial({ map: tex(img), side: T.DoubleSide }); const lum = flip > 0 ? 1.6 : 1.2; if (img === "aldar.jpg") mat.color.setRGB(lum * 1.6, lum * 1.2, lum * .8); else mat.color.setScalar(lum);
+                    const mat = new T.MeshBasicMaterial({ map: tex(img), side: T.DoubleSide }); const lum = flip > 0 ? 1.6 : 1.2; if (img === "aldar.webp") mat.color.setRGB(lum * 1.6, lum * 1.2, lum * .8); else mat.color.setScalar(lum);
                     const p = new T.Mesh(new T.PlaneGeometry(w, h), mat); p.rotation.y = -sd * (Math.PI / 2 - .42); p.scale.y = flip; p.position.set(0, flip * h / 2, 0); unit.add(p);
                 }
                 const up = new T.Mesh(new T.BoxGeometry(1, 9, w), wall); up.position.set(sd * .75, h + 4.5, 0); unit.add(up);
                 for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) { const wd = new T.Mesh(new T.PlaneGeometry(1, 1.5), Math.random() < .4 ? winLit : winOff); wd.rotation.y = -sd * Math.PI / 2; wd.position.set(sd * .24, h + 1.7 + r * 2.7, (k - 1) * w / 3.2); unit.add(wd); }
                 const sg = signs[decor.length % signs.length];
                 for (const flip of [1, -1]) { const n = P.neon(sg[0], sg[1], sg[2], 512, 300, flip > 0 ? 1.1 : .7); n.scale.set(1.75, 1.75 * flip, 1); n.position.set(-sd * .95, flip * (h - .1), w / 2 - .5); unit.add(n); }
-                unit.position.x = sd * 3.75; recycle(unit, z - w / 2, span); z -= w;
+                P.fuse(unit); unit.position.x = sd * 3.75; recycle(unit, z - w / 2, span); z -= w;
             }
         }
         for (let i = 0; i < 8; i++) { const sd = i % 2 ? 1 : -1, h = P.shisha(pick(["#2563ff", "#17b978", "#c026d3", "#ff7a00"])); h.position.x = sd * 2.45; tickers.push(h); recycle(h, -i * 9 - 3, 72); }
@@ -168,15 +171,21 @@ export async function run(kind, ready) {
     const sam = E.makeSammer(s, .82, 1.56); $("line").classList.add("high"); if (park) sam.head.light("#b9b6bd", "#8c7a6c", [-.5, .6, .7], "#ffc79a", [-.8, .4]); else sam.head.light("#c4b0ae", "#a58a74", [.3, .6, .8], "#ff5a6e", [-.85, .25]);
 
     const things = []; let state = "intro", lane = 0, x = 0, dist = 0, speed = 0, next = 24, row = 0, boost = 0, safe = 0, done; const goal = park ? 270 : 300, fin = new Promise((r) => { done = r; });
-    const spawn = (o, l, hit, extra = {}) => { o.position.set(l * LANE, extra.y || 0, -72); s.add(o); things.push({ o, lane: l, hit, ...extra }); };
+    const spawn = (o, l, hit, extra = {}) => { o.position.set(l * LANE, extra.y || 0, -72); o.rotation.set(0, 0, 0); o.visible = true; s.add(o); things.push({ o, lane: l, hit, fig: o.fig, ...extra }); };
+    // Everything he has to dodge is made before he sets off and used again and again. Making things on the run would show as a stutter.
+    const shelf = {}, make = {
+        ad: () => P.aBoard(made++), let: P.toLet, agent: () => { const a = E.makeAgent(); a.group.scale.setScalar(1.25); a.group.fig = a; return a.group; }, treat: () => { const o = park ? P.oilBottle() : P.shawarma(); o.scale.setScalar(park ? 1.15 : 1.25); return o; },
+        shisha: () => { const h = P.shisha(["#2563ff", "#17b978", "#c026d3"][made++ % 3]); h.scale.setScalar(1.2); return h; }, car: () => P.supercar(["#b6f500", "#ff6a00", "#ffd400", "#e4002b"][made++ % 4])
+    }; let made = 0; const stock = (what) => { const o = make[what](); o.shelf = what; o.visible = false; s.add(o); (shelf[what] = shelf[what] || []).push(o); }, take = (what) => { if (!shelf[what] || !shelf[what].length) stock(what); return shelf[what].splice(Math.floor(Math.random() * shelf[what].length), 1)[0]; };
+    (park ? ["ad", "ad", "ad", "let", "let", "agent", "agent", "agent", "agent", "treat", "treat", "treat"] : ["shisha", "shisha", "shisha", "car", "car", "car", "car", "treat", "treat", "treat"]).forEach(stock);
     function wave() {
         row++; const free = pick([-1, 0, 1]), blocks = [-1, 0, 1].filter((l) => l !== free), n = row < 3 ? 1 : Math.random() < .62 ? 2 : 1;
         E.pick(blocks); blocks.sort(() => Math.random() - .5).slice(0, n).forEach((l) => {
             const r = Math.random();
-            if (park) { if (r < .3) spawn(P.aBoard(row + l + 1), l, "ad"); else if (r < .48) spawn(P.toLet(), l, "ad"); else { const a = E.makeAgent(); a.group.scale.setScalar(1.25); spawn(a.group, l, "agent", { fig: a }); } }
-            else if (r < .4) { const h = P.shisha(pick(["#2563ff", "#17b978", "#c026d3"])); h.scale.setScalar(1.2); spawn(h, l, "shisha"); } else spawn(P.supercar(pick(["#b6f500", "#ff6a00", "#ffd400", "#e4002b"])), l, "car", { rush: 5 });
+            if (park) { if (r < .3) spawn(take("ad"), l, "ad"); else if (r < .48) spawn(take("let"), l, "ad"); else spawn(take("agent"), l, "agent"); }
+            else if (r < .4) spawn(take("shisha"), l, "shisha"); else spawn(take("car"), l, "car", { rush: 5 });
         });
-        for (let k = 0; k < (Math.random() < .5 ? 2 : 1); k++) { const o = park ? P.oilBottle() : P.shawarma(); o.scale.setScalar(park ? 1.15 : 1.25); spawn(o, free, null, { y: .35, spin: true, z: -k * 2.2 }); things[things.length - 1].o.position.z -= k * 2.2; }
+        for (let k = 0; k < (Math.random() < .5 ? 2 : 1); k++) { spawn(take("treat"), free, null, { y: .35, spin: true, z: -k * 2.2 }); things[things.length - 1].o.position.z -= k * 2.2; }
     }
     const offs = [E.onSwipe((d) => { if (state !== "play") return; const to = clamp(lane + (d === "left" ? -1 : d === "right" ? 1 : 0), -1, 1); if (to !== lane) { sam.head.kick((lane - to) * 2.6); lane = to; hiss(.1, { f: 1800, to: 700, v: .12 }); } })];
     let streak = 0; const PITCH = ["Renting?", "Quick question!", "Seen our gym?", "Two-bed?", "Got a minute?", "Bills included!"], OUCH = { ad: "Ow!", agent: "No thanks!", car: "Bro!" }, FLAVOUR = ["Double apple", "Mint!", "Grape!", "Lemon!"], TUT = ["Ya Allah…", "That beard, habibi…", "Tut tut tut", "Who did that to you?", "Wallah, look at him", "Astaghfirullah"]; let chat = 0, tut = 0, tuts = 0, flavour = 0, treats = 0, walking = false;
@@ -191,7 +200,7 @@ export async function run(kind, ready) {
     // The barbers stands at the end of the road from the start, so running up to it is only running.
     const STOP = 4.6, last = park ? goal : goal + 15.4; let shop = null, boss = null;
     if (!park) {
-        shop = new T.Group(); for (const f of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(5.6, 3.55), new T.MeshBasicMaterial({ map: tex("barber.jpg"), color: f > 0 ? "#d8d0c6" : "#8a847c", side: T.DoubleSide })); m.position.set(0, f * 2.1, -.4); m.scale.y = f; shop.add(m); }
+        shop = new T.Group(); for (const f of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(5.6, 3.55), new T.MeshBasicMaterial({ map: tex("barber.webp"), color: f > 0 ? "#d8d0c6" : "#8a847c", side: T.DoubleSide })); m.position.set(0, f * 2.1, -.4); m.scale.y = f; shop.add(m); }
         shop.add(mesh(new T.BoxGeometry(8.6, 18, .3), std({ color: "#101218", roughness: .4 }), 0, 0, -.7, false)); shop.add(mesh(E.box(6.2, 1.15, .3, .05), std({ color: "#15161c", roughness: .3 }), 0, 4.45, -.15, false));
         const n = P.neon("حلاق", "TOP QUALITY BARBERS", "#ffb000", 768, 260, 1.12); n.scale.set(4.5, 4.5, 1); n.position.set(0, 4.48, .05); shop.add(n);
         for (const d of [-1, 1]) { const pole = P.barberPole(1.9); pole.position.set(d * 2.15, 1.0, 0); tickers.push(pole); shop.add(pole); }
@@ -220,7 +229,7 @@ export async function run(kind, ready) {
                     const o = k.o; tween(.6, (q) => { o.position.y = Math.sin(q * 3.1) * .8; o.rotation.z = q * 1.4 * (o.position.x > x ? -1 : 1); o.position.x += (o.position.x >= x ? 1 : -1) * .05; });
                 }
             }
-            if (z > 6) { s.remove(k.o); E.dispose(k.o); things.splice(i, 1); }
+            if (z > 6) { k.o.visible = false; shelf[k.o.shelf].push(k.o); things.splice(i, 1); }
         }
         folk.forEach((f) => {
             const g = f.group, sd = Math.sign(g.position.x), z = g.position.z, near = state !== "intro" && z > -12 && z < 3.5 ? 1 : 0, p = f.parts; f.turn += (near - f.turn) * Math.min(1, dt * 5); g.rotation.y = lerp(sd > 0 ? -.5 : .5, -sd * Math.atan2(2.3, Math.max(.6, -z)), f.turn); g.position.x = sd * (2.3 + f.turn * .15); f.head.rotation.x = f.turn * .34; f.head.rotation.z = f.pose === 1 ? Math.sin(t * 2.4) * .1 * f.turn : 0;
@@ -263,7 +272,7 @@ export async function platform(where, ready) {
     const baker = where === "baker", s = new T.Scene(), cam = camera(50, 0, 1.75, 4, -.62, 1.62, 0); s.environment = baker ? P.env("night", NIGHT) : P.env("dusk", DUSK); s.environmentIntensity = baker ? .55 : .8;
     const EDGE = -1.25;
     if (baker) {
-        s.background = new T.Color("#0a0a0a"); const d = 190, H = 2 * d * Math.tan(25 * Math.PI / 180) * 1.45, W = H * 4 / 3; const p = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: tex("baker.jpg"), fog: false, depthWrite: false, color: "#d8d2c8" })); p.renderOrder = -5;
+        s.background = new T.Color("#0a0a0a"); const d = 190, H = 2 * d * Math.tan(25 * Math.PI / 180) * 1.45, W = H * 4 / 3; const p = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: tex("baker.webp"), fog: false, depthWrite: false, color: "#d8d2c8" })); p.renderOrder = -5;
         p.position.set(-(.635 - .5) * W, 1.75 + (.6 - .5) * H, -d); s.add(p); s.add(new T.HemisphereLight("#ffe7c0", "#4a4034", 1.3));
         const catcher = mesh(new T.PlaneGeometry(3.4, 9), std({ color: "#8b8272", roughness: .5, transparent: true, opacity: .0 }), .45, .001, 0, false); catcher.rotation.x = -Math.PI / 2; s.add(catcher);
     } else {
@@ -284,7 +293,9 @@ export async function platform(where, ready) {
     if (Math.random() < .35) [order[0], order[1]] = [order[1], order[0]];
     if (tally.fat > 0) sam.fat(tally.fat); const board = $("board"), roll = rumble(); let tr = null, i = 0, waiting = true, boarding = false;
     const draw = () => { board.innerHTML = ""; for (let k = 0; k < 3; k++) { const o = order[(i + k) % order.length], d = document.createElement("div"); d.innerHTML = `<span>${k + 1}<i style="--c:${P.LINES[o.line].colour}"></i></span><span>${k ? k * 3 + " min" : "Due"}</span>`; d.firstChild.append(o.to); board.append(d); } };
-    E.show(s, cam, (dt, t) => { if (waiting) growBeard(dt * .004); track(); if (tally.fat > 0) { tally.fat = Math.max(0, tally.fat - dt * .045); sam.fat(tally.fat); } if (boarding) sam.fig.run(dt, 15); else sam.fig.stand(); sam.head.tilt = Math.sin(t * 1.4) * .035; sam.update(dt, cam); }, { bloom: .4, vignette: .6 });
+    // The headlamp belongs to the platform, not to each train: adding a light to a scene makes every material in it start again. The first train is made ready with the rest of the scene.
+    const beam = new T.PointLight("#fff0cc", 0, 14, 1.8); s.add(beam); const bring = () => { const o = order[i % order.length], g = P.train(o.line, o.to); g.position.set(EDGE - .12 - g.W / 2, 0, -120); s.add(g); return g; }; let early = bring();
+    E.show(s, cam, (dt, t) => { beam.intensity = tr ? 9 : 0; if (tr) beam.position.set(tr.position.x, .8, tr.position.z + 3.4); if (waiting) growBeard(dt * .004); track(); if (tally.fat > 0) { tally.fat = Math.max(0, tally.fat - dt * .045); sam.fat(tally.fat); } if (boarding) sam.fig.run(dt, 15); else sam.fig.stand(); sam.head.tilt = Math.sin(t * 1.4) * .035; sam.update(dt, cam); }, { bloom: .4, vignette: .6 });
     function rumble() { return E.rumble(); }
     await ready(); draw(); board.hidden = false; await wait(.4);
     const goalStop = baker ? "Edgware Road" : "Baker Street"; let read = 0;
@@ -295,11 +306,11 @@ export async function platform(where, ready) {
     await wait(read);
     let result = null;
     while (!result) {
-        const o = order[i % order.length]; tr = P.train(o.line, o.to); tr.position.set(EDGE - .12 - tr.W / 2, 0, -120); s.add(tr); draw(); hint("");
+        const o = order[i % order.length]; tr = early || bring(); early = null; draw(); hint("");
         roll.set(.5, 1.5); await tween(2.7, (k) => { tr.position.z = lerp(-120, -6.6, 1 - (1 - k) ** 2.6); roll.set(.18 + k * .55, 1.7 - k * 1.25); fx.shake = Math.max(fx.shake, .012 * k); sam.head.spring.v += (Math.random() - .5) * k * .5; }, (k) => k); roll.set(0);
         hiss(.5, { f: 3000, v: .25 }); for (let b = 0; b < 3; b++) tone(1050, .09, { type: "square", v: .07, at: .2 + b * .16 }); hint(`${P.LINES[o.line].name} to ${o.to}`, P.LINES[o.line].colour); debug.train = o;
         const go = await Promise.race([E.button("Get on", 4.4), wait(4.4).then(() => false)]); E.hideButton(); hint("");
-        if (go) result = o; else { hiss(.4, { f: 2200, v: .2 }); roll.set(.5, .6); const cur = tr; await tween(1.5, (k) => { cur.position.z = lerp(-6.6, 75, k * k); roll.set(.5 * (1 - k), .6 + k); }, (k) => k); s.remove(cur); E.dispose(cur); i++; if (o.ok) E.pop("That was mine!", sam.head.mesh); if (lost()) { result = "lost"; } }
+        if (go) result = o; else { hiss(.4, { f: 2200, v: .2 }); roll.set(.5, .6); const cur = tr; await tween(1.5, (k) => { cur.position.z = lerp(-6.6, 75, k * k); roll.set(.5 * (1 - k), .6 + k); }, (k) => k); s.remove(cur); tr = null; i++; early = bring(); E.dispose(cur); if (o.ok) E.pop("That was mine!", sam.head.mesh); if (lost()) { result = "lost"; } }
     }
     waiting = false;
     if (result !== "lost") { E.hushLine(); boarding = true; const x0 = sam.root.position.x, z0 = sam.root.position.z; for (let b = 0; b < 4; b++) tone(1050, .07, { type: "square", v: .06, at: b * .11 }); await tween(.75, (k) => { sam.root.position.x = lerp(x0, EDGE + .1, k); sam.root.position.z = lerp(z0, -5.2, k); sam.root.rotation.y = Math.PI * Math.min(1, k * 3) * .9; }, (k) => k * k); hiss(.35, { f: 2600, to: 500, v: .3 }); }
@@ -309,13 +320,13 @@ export async function platform(where, ready) {
 export async function ride(o, ready) {
     const L = P.LINES[o.line], s = new T.Scene(), cam = camera(56, 0, 1.62, 3.5, 0, 1.28, -3); s.background = new T.Color("#0c0e14"); s.fog = new T.Fog("#c9cfda", 14, 50); s.environment = P.env("studio"); s.environmentIntensity = .55;
     s.add(new T.HemisphereLight("#ffffff", "#8a8f9c", 1.5)); const car = new T.Group(); s.add(car);
-    const wall = vinyl("#e9ebee", { roughness: .4 }), pole = L.big ? vinyl("#ffc400", { roughness: .22 }) : vinyl("#8b93a6", { roughness: .22 }), moq = tex("moq.jpg", [2.2, 1]);
+    const wall = vinyl("#e9ebee", { roughness: .4 }), pole = L.big ? vinyl("#ffc400", { roughness: .22 }) : vinyl("#8b93a6", { roughness: .22 }), moq = tex("moq.webp", [2.2, 1]);
     const fl = E.paint(256, 256, (g, w, h) => { g.fillStyle = "#3b4350"; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 5000, ["#7f8ca3", "#20252e", "#a9b4c8", "#57627a"], 3); }, { repeat: [3, 22] });
     const floor = mesh(new T.PlaneGeometry(2.9, 32), std({ map: fl, roughness: .3 }), 0, 0, -11, false); floor.rotation.x = -Math.PI / 2; car.add(floor); const roof = mesh(new T.PlaneGeometry(2.9, 32), wall, 0, 2.42, -11, false); roof.rotation.x = Math.PI / 2; car.add(roof);
     const out = E.paint(1024, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#3565b5"); l.addColorStop(.7, "#f0b592"); l.addColorStop(1, "#58434c"); g.fillStyle = l; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { const bw = rand(18, 60), bh = rand(20, 130), x = rand(0, w); g.fillStyle = pick(["#23293d", "#2d3047", "#1c2233"]); g.fillRect(x, h - bh, bw, bh); g.fillStyle = "#ffd28a"; for (let k = 0; k < bh / 9; k++) if (Math.random() < .6) g.fillRect(x + rand(2, bw - 6), h - bh + 6 + k * 8, 4, 4); } }, { repeat: [3, 1] });
     const tun = E.paint(1024, 256, (g, w, h) => { g.fillStyle = "#06070a"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const l = g.createLinearGradient(i * 114, 0, i * 114 + 90, 0); l.addColorStop(0, "rgba(255,214,150,0)"); l.addColorStop(.5, "rgba(255,224,170,.95)"); l.addColorStop(1, "rgba(255,214,150,0)"); g.fillStyle = l; g.fillRect(i * 114, 70, 90, 12); } g.strokeStyle = "rgba(140,130,120,.35)"; for (let i = 0; i < 6; i++) { g.lineWidth = rand(2, 5); g.beginPath(); g.moveTo(0, 120 + i * 22); g.lineTo(w, 118 + i * 22); g.stroke(); } }, { repeat: [3, 1] });
     const under = o.ok[0] !== "Wembley Park", win = new T.MeshBasicMaterial({ map: under ? tun : out, fog: false });
-    const ads = tex("jub.jpg").clone(); ads.repeat.set(.62, .24); ads.offset.set(.3, .02); ads.needsUpdate = true; const adm = new T.MeshBasicMaterial({ map: ads }), lamp = new T.MeshBasicMaterial({ color: new T.Color("#fffaf0").multiplyScalar(2.1) });
+    const ads = tex("jub.webp").clone(); ads.repeat.set(.62, .24); ads.offset.set(.3, .02); ads.needsUpdate = true; const adm = new T.MeshBasicMaterial({ map: ads }), lamp = new T.MeshBasicMaterial({ color: new T.Color("#fffaf0").multiplyScalar(2.1) });
     for (const d of [-1, 1]) {
         const w = mesh(new T.PlaneGeometry(30, 1.0), win, d * 1.52, 1.45, -11, false); w.rotation.y = -d * Math.PI / 2; car.add(w); const low = mesh(new T.PlaneGeometry(30, 1), wall, d * 1.43, .5, -11, false); low.rotation.y = -d * Math.PI / 2; car.add(low);
         const top = mesh(new T.PlaneGeometry(30, .56), wall, d * 1.33, 2.18, -11, false); top.rotation.set(0, -d * Math.PI / 2, 0); top.rotateX(.32); car.add(top); car.add(mesh(new T.BoxGeometry(.16, .035, 30), lamp, d * .72, 2.4, -11, false));
@@ -358,7 +369,7 @@ export async function ride(o, ready) {
 // ---------- 5. the barbers ----------
 export async function chair(ready) {
     const s = new T.Scene(), cam = camera(46, 0, 1.75, 4.9, 0, 1.4, 0); s.background = new T.Color("#120d0a"); s.environment = P.env("studio"); s.environmentIntensity = .42;
-    const bg = new T.Mesh(new T.PlaneGeometry(13.6, 8.6), new T.MeshBasicMaterial({ map: tex("barber.jpg"), color: "#8d7f70" })); bg.position.set(-.6, 3.4, -9.2); bg.scale.setScalar(1.55); s.add(bg);
+    const bg = new T.Mesh(new T.PlaneGeometry(13.6, 8.6), new T.MeshBasicMaterial({ map: tex("barber.webp"), color: "#8d7f70" })); bg.position.set(-.6, 3.4, -9.2); bg.scale.setScalar(1.55); s.add(bg);
     const tile = E.paint(512, 512, (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? "#ece6da" : "#16161a"; g.fillRect(x * 128, y * 128, 128, 128); } E.speckle(g, 512, 512, 3000, ["rgba(120,110,100,.16)"], 3); }, { repeat: [8, 8] });
     const fl = mesh(new T.PlaneGeometry(20.8, 18), std({ map: tile, roughness: .3, color: "#b9b2a8" }), 0, 0, -1.5, false); fl.rotation.x = -Math.PI / 2; s.add(fl);
     s.add(new T.HemisphereLight("#ffe9cb", "#3b2b22", .85)); const k1 = new T.SpotLight("#fff0d6", 34, 14, .6, .6, 1.7); k1.position.set(1.6, 5.4, 4); k1.target.position.set(0, .8, 0); k1.castShadow = true; k1.shadow.mapSize.set(1024, 1024); k1.shadow.bias = -.001; s.add(k1, k1.target);
@@ -414,7 +425,7 @@ export async function chair(ready) {
 
 export async function shave(ready) {
     const s = new T.Scene(), cam = camera(40, 0, 0, 5, 0, 0, 0); s.environment = P.env("studio"); s.environmentIntensity = .5;
-    const soft = E.paint(44, 28, (g, w, h) => { g.imageSmoothingQuality = "high"; g.drawImage(tex("barber.jpg").image, 0, 0, w, h); }); /* tiny and stretched is a blur, and Safari has no canvas filter */ const bg = new T.Mesh(new T.PlaneGeometry(14, 8.8), new T.MeshBasicMaterial({ map: soft, color: "#b8a693" })); bg.position.set(0, .3, -4); s.add(bg);
+    const soft = E.paint(44, 28, (g, w, h) => { g.imageSmoothingQuality = "high"; g.drawImage(tex("barber.webp").image, 0, 0, w, h); }); /* tiny and stretched is a blur, and Safari has no canvas filter */ const bg = new T.Mesh(new T.PlaneGeometry(14, 8.8), new T.MeshBasicMaterial({ map: soft, color: "#b8a693" })); bg.position.set(0, .3, -4); s.add(bg);
     for (let i = 0; i < 16; i++) { const b = glow(i % 4 ? "#ffcf8a" : "#ff5570", rand(.5, 1.1), .55); b.position.set(rand(-3.4, 3.4), rand(-.4, 3.2), -3.5); s.add(b); }
     s.add(new T.HemisphereLight("#fff1dc", "#5b4636", .8)); const key = new T.DirectionalLight("#fff", 1.1); key.position.set(2, 4, 5); s.add(key);
     const HH = 2.42, HWW = HH * 720 / 892, HY = .26, head = E.makeHead(HH); head.auto = false; head.mesh.geometry.dispose(); head.mesh.geometry = new T.PlaneGeometry(HWW, HH); head.mesh.position.set(0, HY, 0); s.add(head.mesh); head.light("#dcd2c8", "#5c5248", [.4, .5, .8], "#5a3a34", [-.7, .4]); head.u.useMask.value = 1;
@@ -493,7 +504,7 @@ export async function party(ready, more = []) {
     const key = new T.SpotLight("#fff0d2", 90, 16, .7, .6, 1.6); key.position.set(1.5, 7, 5.5); key.target.position.set(0, .8, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.001; s.add(key, key.target);
     const tm = P.tarmac(); tm.wrapS = tm.wrapT = T.RepeatWrapping; tm.repeat.set(5, 5); const fl = mesh(new T.PlaneGeometry(26, 26), std({ map: tm, roughness: .2, transparent: true, opacity: .66 }), 0, 0, 0, false); fl.rotation.x = -Math.PI / 2; s.add(fl);
     const real = new T.Group(), magic = new T.Group(); s.add(real, magic); // the street as it is, and as it looks through the lens
-    for (const [img, x, z, ry, w, h] of [["party.jpg", .1, -5.2, 0, 7.6, 5.5], ["ernight.jpg", -5.2, -1.8, 1.15, 7, 5.4], ["spits.jpg", 4.6, -2.6, -1.0, 4, 5.2]]) for (const f of [1, -1]) { const m = new T.MeshBasicMaterial({ map: tex(img), side: T.DoubleSide, fog: false }); m.color.setScalar(f > 0 ? 1.15 : .7); const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(x, f * h / 2, z); q.rotation.y = ry; q.scale.y = f; real.add(q); }
+    for (const [img, x, z, ry, w, h] of [["party.webp", .1, -5.2, 0, 7.6, 5.5], ["ernight.webp", -5.2, -1.8, 1.15, 7, 5.4], ["spits.webp", 4.6, -2.6, -1.0, 4, 5.2]]) for (const f of [1, -1]) { const m = new T.MeshBasicMaterial({ map: tex(img), side: T.DoubleSide, fog: false }); m.color.setScalar(f > 0 ? 1.15 : .7); const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(x, f * h / 2, z); q.rotation.y = ry; q.scale.y = f; real.add(q); }
     const wall = P.bricks("#5b2c28", "#6d352d", "#241716"); wall.wrapS = wall.wrapT = T.RepeatWrapping; wall.repeat.set(5, 3); real.add(mesh(new T.PlaneGeometry(16, 9), std({ map: wall, roughness: .9 }), 0, 9.3, -5.3, false));
     for (const [a, b, c, x, y] of [["حلاق", "BARBER", "#ff2d8a", -1.5, 6.5], ["شيشة", "SHISHA", "#2de2ff", 1.5, 6.5]]) { const n = P.neon(a, b, c); n.scale.multiplyScalar(1.25); n.position.set(x, y, -5.1); real.add(n); }
     // Domes, palms, lanterns, a rug and a camel

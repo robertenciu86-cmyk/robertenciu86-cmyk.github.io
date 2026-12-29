@@ -5,7 +5,7 @@ import * as P from "./props.js";
 const { $, clamp, lerp, rand, pick, tween, wait, tex, mesh, vinyl, fx, line, hint, shout, tone, hiss } = E;
 // Twelve things get thrown. Tap nine of them out of the air and he leaves as he came; fewer, and he is fed.
 const SERVED = 12, ENOUGH = 9; let taught = false;
-const ringTex = E.paint(128, 128, (g) => { g.lineWidth = 15; g.strokeStyle = "rgba(20,24,58,.55)"; g.beginPath(); g.arc(64, 64, 53, 0, 7); g.stroke(); g.lineWidth = 8; g.strokeStyle = "#ffe14d"; g.beginPath(); g.arc(64, 64, 53, 0, 7); g.stroke(); });
+const ringTex = E.shared(128, 128, (g) => { g.lineWidth = 15; g.strokeStyle = "rgba(20,24,58,.55)"; g.beginPath(); g.arc(64, 64, 53, 0, 7); g.stroke(); g.lineWidth = 8; g.strokeStyle = "#ffe14d"; g.beginPath(); g.arc(64, 64, 53, 0, 7); g.stroke(); });
 const std = P.std, linear = (k) => k, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- connections ----------
@@ -30,18 +30,21 @@ const HOSTS = {
         omen: "Is it raining paprika?", hello: "SAMMER! You look hungry, bro.", pitch: "Just a pinch of tandoori masala.", push: "That was a pinch. This is a handful.", last: "Whole bag. WHOLE BAG.", no: ["I've eaten!", "My eyes!", "Ridwan, no"], verdict: "Tandoori masala", food: "tandoori masala", tease: "Yeah bro, you're watching your weight…", gutted: "Bro. I marinated that for two days.", bye: "Text me when you're home, bro!" }
 };
 // A wrong train leads to one of them, in a random order, never the same one twice running.
-let left = [], last = "", met = new Set(), loading = null;
+let left = [], last = "", met = new Set();
 export const shuffle = () => { left = Math.random() < .5 ? ["dag", "tot"] : ["tot", "dag"]; met = new Set(); };
 export const next = () => (last = left.shift() || (last === "dag" ? "tot" : "dag"));
 // Whoever he has not met yet, for the end of the night
 export const unmet = () => ["tot", "dag"].filter((w) => !met.has(w)).map((w) => ({ id: w, text: `Visit ${HOSTS[w].name}`, img: `${w}-face.webp` }));
 export const host = (w) => HOSTS[w];
-export const preload = () => loading || (loading = E.loadAll(["dag", "tot"].flatMap((n) => [`${n}-sky.jpg`, `${n}-giant.webp`, `${n}-front.webp`]).concat(["food-chicken.webp", "food-jar.webp", "food-masala.webp"])));
+// The pictures it takes to visit one of them
+export const pictures = (w) => ["face", "sky", "giant", "front"].map((k) => `${w}-${k}.webp`).concat(HOSTS[w].foods.map((f) => f[0]));
+// Who is up next, so his pictures can be fetched before a wrong train is taken
+export const coming = () => left[0] || (last === "dag" ? "tot" : "dag");
 
 // Draws the journey on the carriage doors, one connection at a time. Tap to hurry him up.
 async function ride(from, who, roll, visit) {
     const [mins, legs] = visit ? VISITS[who] : ROUTES[from][who], H = HOSTS[who], ol = $("plan").querySelector("ol"); let speed = 1; const off = E.onTap(() => { speed = 3.2; });
-    const items = [], head = document.createElement("img"); ol.innerHTML = ""; head.alt = ""; head.src = `img/h${Math.round(E.beard.stage)}.webp`; $("planfrom").textContent = visit ? `${from} to ${H.place}` : `${from} to… somewhere`; $("plantime").textContent = "";
+    const items = [], head = document.createElement("img"); ol.innerHTML = ""; head.alt = ""; head.src = `img/${E.HEADS[Math.round(E.beard.stage)]}`; $("planfrom").textContent = visit ? `${from} to ${H.place}` : `${from} to… somewhere`; $("plantime").textContent = "";
     [[null, 0, from], ...legs].forEach(([, , stop], i) => {
         const li = document.createElement("li"), leg = legs[i]; li.append(stop);
         if (leg) { const b = document.createElement("i"), s = document.createElement("small"); s.textContent = leg[0] === "Walk" ? "Walk" : `${leg[0] === "Hammersmith" ? "Hammersmith & City" : leg[0]} line, ${leg[1]} stops`; li.style.setProperty("--c", COLOURS[leg[0]]); li.className = leg[0] === "Walk" ? "walk" : /Suff|Mild/.test(leg[0]) ? "over" : ""; li.append(b, s); }
@@ -65,14 +68,14 @@ async function ride(from, who, roll, visit) {
 // Resolves with how fat he left, from 0 to 1, and after a visit where he is off to next.
 export async function detour(from, who, home, ready, visit) {
     const start = visit ? visit.fat : 0; met.add(who);
-    const H = HOSTS[who], s = new T.Scene(), cam = new T.PerspectiveCamera(50, E.view.w / E.view.h, .05, 60); cam.position.set(0, 1.5, 5.6); await preload(); E.setFace(H.name, `img/${who}-face.webp`);
+    const H = HOSTS[who], s = new T.Scene(), cam = new T.PerspectiveCamera(50, E.view.w / E.view.h, .05, 60); cam.position.set(0, 1.5, 5.6); E.setFace(H.name, `img/${who}-face.webp`);
     s.background = new T.Color(who === "dag" ? "#5b93e4" : "#4f93e8"); s.environment = P.env("studio"); s.environmentIntensity = .55; const hemi = new T.HemisphereLight("#dcebff", "#77706a", 1.5), sun = new T.DirectionalLight("#fff0d8", 1.35); sun.position.set(3, 7, 5); s.add(hemi, sun);
 
     // The photo, in three layers: sky, giant, station. Its foot meets the 3D pavement.
     const Z = -7, dist = 5.6 - Z, seen = 2 * dist * Math.tan(25 * Math.PI / 180), wide = seen * E.view.w / E.view.h, full = H.h + 110, high = clamp(wide * 1.05 * full / H.w, 7.75, 10.5), W = high * H.w / full, foot = Math.min(0, 7.7 - high), room = Math.max(0, W / 2 - wide * .53);
     const midX = clamp((H.focus / H.w - .5) * W, -room, room), at = ([x, y], z = 0) => new T.Vector3((x / H.w - .5) * W - midX, foot + high * (1 - (y + 110) / full), Z + z);
     const layer = (name, order, clear) => { const m = new T.Mesh(new T.PlaneGeometry(W, high), new T.MeshBasicMaterial({ map: tex(name), transparent: clear, depthWrite: false, fog: false, toneMapped: false })); m.renderOrder = order; if (W < wide * 1.05 && order !== -8) for (const d of [-1, 1]) { const q = new T.Mesh(m.geometry, m.material); q.scale.x = -1; q.position.x = d * W; q.renderOrder = order; m.add(q); } return m; };
-    const sky = layer(`${who}-sky.jpg`, -9, false), front = layer(`${who}-front.webp`, -6, true), giant = layer(`${who}-giant.webp`, -8, true), hinge = new T.Group(), hy = at([0, H.roof]).y, cy = foot + high / 2;
+    const sky = layer(`${who}-sky.webp`, -9, false), front = layer(`${who}-front.webp`, -6, true), giant = layer(`${who}-giant.webp`, -8, true), hinge = new T.Group(), hy = at([0, H.roof]).y, cy = foot + high / 2;
     sky.position.set(-midX, cy, Z); front.position.set(-midX, cy, Z + .02); hinge.position.set(0, hy, Z + .01); giant.position.set(-midX, cy - hy, 0); hinge.add(giant); s.add(sky, hinge, front); hinge.visible = false;
     const gt = E.paint(512, 512, (g, w, h) => { g.fillStyle = H.ground; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 15000, ["rgba(255,255,255,.1)", "rgba(0,0,0,.14)", "rgba(40,40,48,.14)"], 3); }, { repeat: [9, 7] });
     const floor = mesh(new T.PlaneGeometry(34, 14), new T.MeshBasicMaterial({ map: gt, toneMapped: false }), 0, 0, Z + 7, false); floor.rotation.x = -Math.PI / 2; s.add(floor);

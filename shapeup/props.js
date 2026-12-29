@@ -1,6 +1,6 @@
 // Scenery and props: towers, shopfronts, trains, shisha pipes, the racing-car chair.
 import * as T from "./three.js";
-import { paint, tex, speckle, mesh, box, vinyl, glow, smokeTex, rand, pick, env, makeSharp } from "./engine.js";
+import { paint, tex, speckle, mesh, box, vinyl, glow, smokeTex, rand, pick, env, makeSharp, fuse, joint, common } from "./engine.js";
 
 const std = (o) => new T.MeshStandardMaterial(o);
 export const chrome = () => std({ color: "#e8ebf0", metalness: 1, roughness: .14 });
@@ -54,7 +54,7 @@ export function tower(h) {
     const base = mesh(new T.BoxGeometry(w + .3, 3.4, w + .3), new T.MeshBasicMaterial({ color: new T.Color("#ffdca8").multiplyScalar(.9) }), 0, 1.7, 0, false); g.add(base);
     for (let i = -2; i <= 2; i++) g.add(mesh(new T.BoxGeometry(.35, 3.4, w + .5), roof, 0, 1.7, i * w / 4.2, false));
     for (const s of [-1, 1]) for (let i = -2; i <= 2; i++) g.add(mesh(new T.BoxGeometry(.3, 3.4, .35), roof, s * (w / 2 + .2), 1.7, i * w / 4.2, false));
-    return g;
+    return fuse(g);
 }
 
 // Olympic Way's red banners
@@ -62,13 +62,13 @@ const ADS = ["DO YOU LOVE WHERE YOU LIVE?", "YOU COULD IF YOU LIVED HERE.", "REN
 const adCache = {};
 export function ad(i, w = 320, h = 1000) {
     const key = [i % ADS.length, w, h].join(); if (adCache[key]) return adCache[key];
-    return adCache[key] = paint(w, h, (g) => {
+    return adCache[key] = common(paint(w, h, (g) => {
         const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#e2352f"); l.addColorStop(.55, "#cc2229"); l.addColorStop(1, "#a81626"); g.fillStyle = l; g.fillRect(0, 0, w, h);
         g.fillStyle = "#fff"; g.textBaseline = "top"; const words = ADS[i % ADS.length].split(" "), lines = []; let size = w * .195; const set = (s) => { g.font = `900 ${s}px Montserrat, "Arial Black", sans-serif`; }; set(size);
         for (const x of words) { const n = lines.length ? lines[lines.length - 1] + " " + x : x; if (lines.length && g.measureText(n).width <= w * .84) lines[lines.length - 1] = n; else lines.push(x); }
         const widest = Math.max(...lines.map((x) => g.measureText(x).width)); size *= Math.min(1.15, w * .84 / widest); set(size); lines.forEach((x, k) => g.fillText(x, w * .08, h * .07 + k * size * 1.0));
         set(w * .12); g.fillText("QUINTAIN", w * .08, h - w * .36); g.fillText("LIVING", w * .08, h - w * .24); g.beginPath(); g.moveTo(w * .76, h - w * .36); g.lineTo(w * .92, h - w * .36); g.lineTo(w * .84, h - w * .25); g.fill();
-    });
+    }));
 }
 // The light round a banner is painted on, flat behind it. Nothing here is brighter than the bloom cut-off, so thin edges cannot flicker as they come closer.
 let haloTex = null;
@@ -82,11 +82,11 @@ export function banner(i, side, w = 1.5, h = 4.7) {
 }
 export function aBoard(i) {
     const g = new T.Group(), frame = std({ color: "#f3f1ee", roughness: .35 }); const f = mesh(box(.86, 1.34, .05, .02), frame, 0, .7, 0); f.rotation.x = -.13; g.add(f);
-    const q = mesh(new T.PlaneGeometry(.79, 1.26), new T.MeshBasicMaterial({ map: ad(i, 512, 816) }), 0, .702, .031, false); q.rotation.x = -.13; g.add(q); const back = mesh(box(.86, 1.3, .04, .02), frame, 0, .66, -.24); back.rotation.x = .16; g.add(back); return g;
+    const q = mesh(new T.PlaneGeometry(.79, 1.26), new T.MeshBasicMaterial({ map: ad(i, 512, 816) }), 0, .702, .031, false); q.rotation.x = -.13; g.add(q); const back = mesh(box(.86, 1.3, .04, .02), frame, 0, .66, -.24); back.rotation.x = .16; g.add(back); return fuse(g);
 }
 export function toLet() {
     const g = new T.Group(), wood = std({ color: "#f4f1ea", roughness: .6 }); g.add(mesh(new T.BoxGeometry(.09, 2.1, .09), wood, -.32, 1.05, 0)); const map = paint(512, 384, (c) => { c.fillStyle = "#d9352f"; c.fillRect(0, 0, 512, 384); c.fillStyle = "#fff"; c.font = '900 150px Montserrat, "Arial Black", sans-serif'; c.textAlign = "center"; c.fillText("TO LET", 256, 190, 460); c.font = '900 50px Montserrat, "Arial Black", sans-serif'; c.fillText("QUINTAIN LIVING", 256, 300, 460); });
-    const b = mesh(box(.98, .74, .05, .01), [wood, wood, wood, wood, new T.MeshBasicMaterial({ map }), wood], .18, 1.62, .06); b.geometry = new T.BoxGeometry(.98, .74, .05); g.add(b); g.add(mesh(new T.CylinderGeometry(.2, .26, .14, 16), std({ color: "#55504c" }), -.32, .07, 0)); g.position.x = .1; const o = new T.Group(); o.add(g); return o;
+    const b = mesh(box(.98, .74, .05, .01), [wood, wood, wood, wood, new T.MeshBasicMaterial({ map }), wood], .18, 1.62, .06); b.geometry = new T.BoxGeometry(.98, .74, .05); g.add(b); g.add(mesh(new T.CylinderGeometry(.2, .26, .14, 16), std({ color: "#55504c" }), -.32, .07, 0)); g.position.x = .1; const o = new T.Group(); o.add(g); return fuse(o);
 }
 // Bare trees, painted once and stood up as silhouettes
 export const treeTex = () => paint(512, 768, (g, w, h) => {
@@ -102,20 +102,20 @@ export function fairyTree() {
     for (let i = 0; i < 9; i++) { const b = mesh(new T.CylinderGeometry(.012, .045, 2, 5), bark, 0, 2.2, 0, false); b.geometry.translate(0, 1, 0); b.rotation.set(rand(-.8, .8), 0, rand(-.85, .85)); g.add(b); }
     const n = 130, inst = new T.InstancedMesh(new T.SphereGeometry(.022, 6, 5), new T.MeshBasicMaterial({ color: new T.Color("#ffd58a").multiplyScalar(3.2) }), n), m = new T.Matrix4();
     for (let i = 0; i < n; i++) { const a = rand(0, 6.28), u = Math.sqrt(Math.random()) * 1.35, y = rand(-1, 1); m.makeTranslation(Math.cos(a) * u * Math.sqrt(1 - y * y * .8), 3.25 + y * 1.1, Math.sin(a) * u * Math.sqrt(1 - y * y * .8)); inst.setMatrixAt(i, m); }
-    g.add(inst); return g;
+    g.add(inst); return fuse(g);
 }
 export function oilBottle() {
     const g = new T.Group(), P = (a) => a.map(([x, y]) => new T.Vector2(x, y));
     g.add(mesh(new T.LatheGeometry(P([[0, 0], [.12, 0], [.13, .02], [.13, .25], [.05, .32], [.05, .37], [0, .37]]), 28), new T.MeshPhysicalMaterial({ color: "#b4560e", roughness: .06, clearcoat: 1, emissive: "#ff8a1f", emissiveIntensity: .55 })));
     g.add(mesh(new T.CylinderGeometry(.055, .055, .1, 20), vinyl("#101010"), 0, .42, 0)); g.add(mesh(new T.SphereGeometry(.05, 16, 12), vinyl("#1b1b1b"), 0, .5, 0));
-    g.add(mesh(new T.CylinderGeometry(.132, .132, .13, 28, 1, true), std({ color: "#f4e9d4", roughness: .7 }), 0, .13, 0)); const h = glow("#ffb347", 1.25, .55); h.position.y = .25; g.add(h); return g;
+    g.add(mesh(new T.CylinderGeometry(.132, .132, .13, 28, 1, true), std({ color: "#f4e9d4", roughness: .7 }), 0, .13, 0)); const h = glow("#ffb347", 1.25, .55); h.position.y = .25; g.add(h); return fuse(g);
 }
 export function shawarma() {
     const g = new T.Group(), inner = new T.Group();
     inner.add(mesh(new T.CylinderGeometry(.115, .085, .42, 24), std({ color: "#f3f0e8", roughness: .8 }), 0, .1, 0)); inner.add(mesh(new T.CylinderGeometry(.118, .112, .17, 24), std({ color: "#e4bd83", roughness: .75 }), 0, .34, 0));
     inner.add(mesh(new T.CylinderGeometry(.117, .11, .06, 24), vinyl("#c81e2b"), 0, .12, 0));
     for (let i = 0; i < 17; i++) { const a = rand(0, 6.28), r = rand(0, .085); const b = mesh(box(rand(.04, .08), rand(.02, .05), .035, .01), vinyl(pick(["#8a4a1f", "#a55b28", "#6e3513", "#4da337", "#d8342a", "#f0e2c0"])), Math.cos(a) * r, .43 + rand(0, .035), Math.sin(a) * r, false); b.rotation.set(rand(-1, 1), a, rand(-1, 1)); inner.add(b); }
-    inner.rotation.z = -.35; g.add(inner); const h = glow("#ffcf70", 1.3, .5); h.position.y = .3; g.add(h); return g;
+    inner.rotation.z = -.35; g.add(inner); const h = glow("#ffcf70", 1.3, .5); h.position.y = .3; g.add(h); return fuse(g);
 }
 export function shisha(colour = "#2563ff") {
     const g = new T.Group(), P = (a) => a.map(([x, y]) => new T.Vector2(x, y));
@@ -126,7 +126,7 @@ export function shisha(colour = "#2563ff") {
     for (let i = 0; i < 3; i++) g.add(mesh(box(.045, .035, .045, .008), new T.MeshBasicMaterial({ color: new T.Color("#ff5a1a").multiplyScalar(3) }), Math.cos(i * 2.1) * .03, 1.08, Math.sin(i * 2.1) * .03, false));
     const c = new T.CatmullRomCurve3([[.04, .5, 0], [.28, .62, .05], [.42, .3, .1], [.3, .05, .2], [.02, .1, .3], [-.15, .35, .3]].map((p) => new T.Vector3(...p))); g.add(mesh(new T.TubeGeometry(c, 40, .017, 8), vinyl("#8a1033")));
     g.puffs = []; for (let i = 0; i < 7; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, color: "#cfd3ea", transparent: true, depthWrite: false, opacity: .5 })); s.userData.p = i / 7; g.puffs.push(s); g.add(s); }
-    g.tick = (dt) => g.puffs.forEach((s) => { const u = s.userData; u.p = (u.p + dt * .32) % 1; s.position.set(Math.sin(u.p * 5 + g.id) * .22 * u.p, 1.1 + u.p * 1.25, 0); s.scale.setScalar(.35 + u.p * 1.35); s.material.opacity = Math.sin(u.p * Math.PI) * .75; }); return g;
+    g.tick = (dt) => g.puffs.forEach((s) => { const u = s.userData; u.p = (u.p + dt * .32) % 1; s.position.set(Math.sin(u.p * 5 + g.id) * .22 * u.p, 1.1 + u.p * 1.25, 0); s.scale.setScalar(.35 + u.p * 1.35); s.material.opacity = Math.sin(u.p * Math.PI) * .75; }); return fuse(g);
 }
 export function supercar(colour) {
     const g = new T.Group(), s = new T.Shape(); s.moveTo(-1.05, .16); s.lineTo(1.08, .16); s.quadraticCurveTo(1.14, .3, 1.0, .34); s.lineTo(.5, .44); s.lineTo(.08, .66); s.quadraticCurveTo(-.2, .7, -.45, .62); s.lineTo(-.98, .5); s.quadraticCurveTo(-1.1, .4, -1.05, .16);
@@ -139,12 +139,12 @@ export function supercar(colour) {
     const w = new T.Shape(); w.moveTo(.46, .455); w.lineTo(.08, .645); w.quadraticCurveTo(-.2, .685, -.4, .6); w.lineTo(-.36, .47); const win = new T.ExtrudeGeometry(w, { depth: .9, bevelEnabled: false }); win.translate(0, .006, -.45); g.add(mesh(win, new T.MeshPhysicalMaterial({ color: "#07080b", roughness: .05, clearcoat: 1 })));
     for (const x of [-.66, .68]) for (const z of [-.4, .4]) { g.add(mesh(new T.CylinderGeometry(.19, .19, .13, 28).rotateX(Math.PI / 2), vinyl("#0c0c0d", { roughness: .8, clearcoat: 0 }), x, .19, z)); g.add(mesh(new T.CylinderGeometry(.12, .12, .14, 10).rotateX(Math.PI / 2), chrome(), x, .19, z)); }
     for (const z of [-.3, .3]) { g.add(mesh(box(.05, .05, .17, .02), new T.MeshBasicMaterial({ color: new T.Color("#dcebff").multiplyScalar(5) }), 1.1, .315, z * 1.06, false)); const f = glow("#cfe2ff", .8, .75); f.position.set(1.24, .32, z * 1.06); g.add(f); }
-    g.rotation.y = -Math.PI / 2; const o = new T.Group(); o.add(g); return o;
+    g.rotation.y = -Math.PI / 2; const o = new T.Group(); o.add(g); return fuse(o);
 }
 
 // ---------- neon ----------
 export function neon(text, sub, colour, w = 512, h = 256, k = 1.5) {
-    const map = paint(w, h, (g) => {
+    const map = once(["neon", text, sub, colour, w, h].join(), w, h, (g) => {
         g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
         const put = (t, y, size) => { g.font = `700 ${size}px "Hammersmith One", "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif`; g.shadowColor = colour; g.shadowBlur = 26; g.strokeStyle = colour; g.lineWidth = size * .11; for (let i = 0; i < 3; i++) g.strokeText(t, w / 2, y, w * .86); g.shadowBlur = 0; g.lineWidth = size * .05; g.fillStyle = "#fff6ee"; g.fillText(t, w / 2, y, w * .86); };
         put(text, h * (sub ? .34 : .5), h * .38); if (sub) put(sub, h * .75, h * .25);
@@ -162,7 +162,7 @@ export function barberPole(h = 1.6) {
 // ---------- Arabian nights ----------
 // All painted once and shared, so hanging up more of it costs one flat shape each.
 const painted = {};
-const once = (name, w, h, draw) => { const t = painted[name] || (painted[name] = paint(w, h, draw)); return t; };
+const once = (name, w, h, draw) => { const t = painted[name] || (painted[name] = common(paint(w, h, draw))); return t; };
 const star8 = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, q = i % 2 ? r * .7654 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); };
 const crescent = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, .75, Math.PI * 2 - .75); g.arc(x + r * .42, y, r * .74, Math.PI * 2 - 1.12, 1.12, true); g.closePath(); };
 function lamp(g, x, y, s, glass) {
@@ -211,7 +211,7 @@ export function camel() {
     const neck = new T.Group(); neck.position.set(0, 1.35, .3); g.add(neck); const bend = new T.CatmullRomCurve3([[0, 0, 0], [0, -.05, .28], [0, .3, .5], [0, .82, .5]].map((p) => new T.Vector3(...p))); neck.add(mesh(new T.TubeGeometry(bend, 24, .115, 14), hide, 0, 0, 0, false));
     const head = new T.Group(); head.position.set(0, .9, .52); neck.add(head); head.add(ball(.16, hide, 0, 0, 0, .9, .9, 1.1), ball(.115, hide, 0, -.05, .2, .95, .8, 1.25), ball(.03, dark, -.05, -.02, .33), ball(.03, dark, .05, -.02, .33)); const lip = mesh(new T.TorusGeometry(.055, .011, 8, 18, Math.PI), dark, 0, -.085, .315, false); lip.rotation.z = Math.PI; head.add(lip);
     for (const s of [-1, 1]) { head.add(ball(.052, vinyl("#fff"), s * .1, .06, .1), ball(.03, vinyl("#120b07", { roughness: .1 }), s * .11, .055, .142), ball(.058, hide, s * .1, .083, .098, 1.05, .7, 1), ball(.05, hide, s * .13, .15, -.06, .5, 1.2, .5)); const tassel = mesh(new T.ConeGeometry(.045, .16, 12), pick([gold, red]), s * .15, -.12, .04, false); head.add(tassel); }
-    const band = mesh(new T.TorusGeometry(.13, .017, 8, 28), red, 0, 0, .1, false); head.add(band); head.add(ball(.032, gold, 0, .13, .1)); g.head = head; g.neck = neck; return g;
+    const band = mesh(new T.TorusGeometry(.13, .017, 8, 28), red, 0, 0, .1, false); head.add(band); head.add(ball(.032, gold, 0, .13, .1)); g.head = joint(head); g.neck = joint(neck); return fuse(g);
 }
 
 // ---------- trains ----------
@@ -244,7 +244,7 @@ export function train(lineId, dest) {
     });
     const f = mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: face, transparent: true, color: "#dcdcdc", fog: false }), 0, H / 2, .02, false); g.add(f);
     for (const d of [-1, 1]) for (const o of [0, .17]) { g.add(mesh(new T.CircleGeometry(.07, 20), new T.MeshBasicMaterial({ color: new T.Color("#fff6dc").multiplyScalar(2) }), d * (.88 + o * .8), H * .31, .04, false)); const l = glow("#fff1cc", .55, .55); l.position.set(d * (.88 + o * .8), H * .31, .12); g.add(l); }
-    const beam = new T.PointLight("#fff0cc", 9, 14, 1.8); beam.position.set(0, .8, 3.4); g.add(beam); g.W = W; return g;
+    g.W = W; return fuse(g);
 }
 export function roundel(name, w = 2) {
     const m = new T.Mesh(new T.PlaneGeometry(w, w * .82), new T.MeshBasicMaterial({ transparent: true, map: paint(640, 525, (g) => { g.lineWidth = 78; g.strokeStyle = "#dc241f"; g.beginPath(); g.arc(320, 262, 190, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(320, 262, 151, 0, 7); g.fill(); g.fillStyle = "#0019a8"; g.fillRect(8, 208, 624, 108); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '76px "Hammersmith One", sans-serif'; g.fillText(name, 320, 265, 590); }) }));
@@ -253,13 +253,13 @@ export function roundel(name, w = 2) {
 
 export function wheelieBin(colour) {
     const g = new T.Group(), m = vinyl(colour, { roughness: .6, clearcoat: .15 }), dark = vinyl("#111"); const b = mesh(new T.CylinderGeometry(.34, .26, .95, 4, 1).rotateY(Math.PI / 4), m, 0, .55, 0); g.add(b); const lid = mesh(box(.54, .07, .56, .03), m, 0, 1.06, .01); lid.rotation.x = .07; g.add(lid);
-    for (const d of [-1, 1]) g.add(mesh(new T.CylinderGeometry(.09, .09, .05, 18).rotateZ(Math.PI / 2), dark, d * .22, .09, -.17)); g.add(mesh(new T.PlaneGeometry(.2, .2), vinyl("#fff"), 0, .72, .236, false)); return g;
+    for (const d of [-1, 1]) g.add(mesh(new T.CylinderGeometry(.09, .09, .05, 18).rotateZ(Math.PI / 2), dark, d * .22, .09, -.17)); g.add(mesh(new T.PlaneGeometry(.2, .2), vinyl("#fff"), 0, .72, .236, false)); return fuse(g);
 }
 // ---------- the racing-car barber chair ----------
 export function raceChair() {
     const g = new T.Group(), red = new T.MeshPhysicalMaterial({ color: "#e0101c", roughness: .2, clearcoat: 1, clearcoatRoughness: .03 }), white = vinyl("#fafafa", { roughness: .25 }), black = vinyl("#101113", { roughness: .5 });
     g.add(mesh(new T.CylinderGeometry(.42, .5, .07, 40), chrome(), 0, .035, 0)); g.add(mesh(new T.CylinderGeometry(.1, .13, .42, 24), chrome(), 0, .27, 0));
-    const car = new T.Group(); car.position.y = .5; g.add(car); g.car = car;
+    const car = joint(new T.Group()); car.position.y = .5; g.add(car); g.car = car;
     const s = new T.Shape(); s.moveTo(-.62, 0); s.lineTo(.98, 0); s.quadraticCurveTo(1.12, .1, 1.02, .22); s.quadraticCurveTo(.8, .36, .44, .4); s.lineTo(.34, .28); s.lineTo(-.3, .28); s.lineTo(-.42, .58); s.quadraticCurveTo(-.66, .56, -.68, .34); s.quadraticCurveTo(-.72, .1, -.62, 0);
     const b = new T.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelSize: .06, bevelThickness: .09, bevelSegments: 6, curveSegments: 18 }); b.translate(0, 0, -.3); const hull = new T.Group(); hull.rotation.y = -Math.PI / 2; car.add(hull); hull.add(mesh(b, red));
     for (const z of [-.13, .13]) { const st = mesh(new T.PlaneGeometry(.5, .11), white, .74, .392, z * 1.6, false); st.rotation.set(-Math.PI / 2, .3, 0); hull.add(st); }
@@ -267,8 +267,8 @@ export function raceChair() {
     const no = paint(128, 128, (c) => { c.fillStyle = "#fff"; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); c.fillStyle = "#111"; c.font = '78px "Hammersmith One", sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("1", 64, 68); });
     const n = mesh(new T.CircleGeometry(.14, 32), new T.MeshStandardMaterial({ map: no, transparent: true, roughness: .3 }), 0, .425, .72, false); n.rotation.x = -Math.PI / 2 + .3; car.add(n);
     for (const d of [-1, 1]) { car.add(mesh(new T.SphereGeometry(.075, 20, 14), new T.MeshBasicMaterial({ color: new T.Color("#fff4d0").multiplyScalar(2.6) }), d * .25, .2, 1.04, false)); const l = glow("#ffeebb", .8, .6); l.position.set(d * .25, .2, 1.15); car.add(l); }
-    const wheel = mesh(new T.TorusGeometry(.13, .022, 12, 32), black, 0, .5, .42); wheel.rotation.x = -.45; car.add(wheel); g.wheel = wheel; const hub = mesh(new T.CylinderGeometry(.045, .045, .03, 20).rotateX(Math.PI / 2 - .45), new T.MeshStandardMaterial({ color: "#ffd24a", metalness: 1, roughness: .2 }), 0, .5, .425); car.add(hub);
-    const wing = mesh(box(.86, .04, .2, .015), red, 0, .74, -.62); car.add(wing); for (const d of [-1, 1]) car.add(mesh(box(.03, .18, .12, .01), black, d * .3, .65, -.62)); return g;
+    const wheel = mesh(new T.TorusGeometry(.13, .022, 12, 32), black, 0, .5, .42); wheel.rotation.x = -.45; car.add(wheel); g.wheel = wheel; wheel.userData.loose = true; const hub = mesh(new T.CylinderGeometry(.045, .045, .03, 20).rotateX(Math.PI / 2 - .45), new T.MeshStandardMaterial({ color: "#ffd24a", metalness: 1, roughness: .2 }), 0, .5, .425); car.add(hub);
+    const wing = mesh(box(.86, .04, .2, .015), red, 0, .74, -.62); car.add(wing); for (const d of [-1, 1]) car.add(mesh(box(.03, .18, .12, .01), black, d * .3, .65, -.62)); return fuse(g);
 }
 // The ordinary kind, for people of ordinary height: chrome base, red leather, armrests, footrest
 export function barberChair() {
@@ -293,7 +293,7 @@ export function adultSection() {
         const tool = mesh(box(.075, .19, .06, .015), vinyl("#17181c"), 0, -.25, .01, false); f.parts["fore" + near].add(tool); g.add(f.group); heads.push(f.head);
     });
     const sign = section(false); sign.scale.setScalar(.9); sign.position.set(.1, 2.74, -.8); g.add(sign);
-    g.tick = (t) => { heads.forEach((h, i) => { h.rotation.y = Math.sin(t * .6 + i * 2.1) * .16; h.rotation.z = Math.sin(t * .9 + i) * .03; }); arms.forEach(([a, d], i) => { a.rotation.z = -d * (2.35 + Math.sin(t * 7 + i * 2) * .08); a.rotation.x = Math.sin(t * 2.3 + i) * .12; }); }; return g;
+    g.tick = (t) => { heads.forEach((h, i) => { h.rotation.y = Math.sin(t * .6 + i * 2.1) * .16; h.rotation.z = Math.sin(t * .9 + i) * .03; }); arms.forEach(([a, d], i) => { a.rotation.z = -d * (2.35 + Math.sin(t * 7 + i * 2) * .08); a.rotation.x = Math.sin(t * 2.3 + i) * .12; }); }; return fuse(g);
 }
 // Hanging signs: one very cheerful, one not
 export function section(kids) {
@@ -308,11 +308,11 @@ export function section(kids) {
 export function clippers() {
     const g = new T.Group(), black = vinyl("#15161a", { roughness: .3 }), gold = new T.MeshStandardMaterial({ color: "#f5c04a", metalness: 1, roughness: .18 });
     g.add(mesh(box(.2, .62, .15, .07, 6), black, 0, -.42, 0)); g.add(mesh(box(.215, .09, .16, .03), gold, 0, -.16, 0)); g.add(mesh(box(.17, .1, .1, .02), chrome(), 0, -.07, .0));
-    const blade = new T.Group(); blade.add(mesh(box(.23, .035, .05, .008), chrome(), 0, 0, .02)); for (let i = 0; i < 12; i++) blade.add(mesh(new T.BoxGeometry(.009, .04, .03), chrome(), -.1 + i * .0182, .03, .02, false)); g.add(blade); g.blade = blade;
-    g.add(mesh(new T.CylinderGeometry(.022, .022, .02, 16).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color("#40ff9a").multiplyScalar(2) }), 0, -.4, .08, false)); g.rotation.set(-.35, 0, -.5); return g;
+    const blade = joint(new T.Group()); blade.add(mesh(box(.23, .035, .05, .008), chrome(), 0, 0, .02)); for (let i = 0; i < 12; i++) blade.add(mesh(new T.BoxGeometry(.009, .04, .03), chrome(), -.1 + i * .0182, .03, .02, false)); g.add(blade); g.blade = blade;
+    g.add(mesh(new T.CylinderGeometry(.022, .022, .02, 16).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color("#40ff9a").multiplyScalar(2) }), 0, -.4, .08, false)); g.rotation.set(-.35, 0, -.5); return fuse(g);
 }
 export function razor() {
     const g = new T.Group(), h = mesh(box(.075, .62, .05, .03, 5), new T.MeshPhysicalMaterial({ color: "#2a120a", roughness: .12, clearcoat: 1 }), .1, -.29, 0); h.rotation.z = .3; g.add(h);
     const s = new T.Shape(); s.moveTo(-.02, -.02); s.lineTo(.36, -.02); s.quadraticCurveTo(.4, .05, .36, .1); s.lineTo(-.02, .085); const b = mesh(new T.ExtrudeGeometry(s, { depth: .008, bevelEnabled: true, bevelSize: .008, bevelThickness: .006, bevelSegments: 2 }), chrome(), 0, 0, 0); g.add(b); g.rotation.set(-.15, -.35, -.35); return g;
 }
-export { std, env, tex };
+export { std, env, tex, fuse };
