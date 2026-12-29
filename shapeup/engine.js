@@ -282,7 +282,7 @@ export function makeFigure({ top = "#c9b0dc", legs = "#1d2027", skin = "#c98f6c"
     const g = new T.Group(), parts = {};
     const cloth = vinyl(top, { clearcoat: .12, roughness: .72, bumpMap: fabric, bumpScale: .8 }), denim = vinyl(legs, { clearcoat: .1, roughness: .8, bumpMap: fabric, bumpScale: .8 }), flesh = vinyl(skin);
     const profile = [[0, 0], [.17, .005], [.215, .05], [.225, .16], [.235, .28], [.225, .37], [.17, .43], [.105, .455], [.09, .47], [0, .47]].map(([x, y]) => new T.Vector2(x, y));
-    const torso = mesh(new T.LatheGeometry(profile, 40), cloth, 0, .36, 0); torso.scale.z = .78; g.add(torso);
+    const torso = mesh(new T.LatheGeometry(profile, 40), cloth, 0, .36, 0); torso.scale.z = .78; g.add(torso); parts.cloth = cloth; parts.flesh = flesh;
     if (collar) { const c = mesh(new T.TorusGeometry(.105, .016, 10, 32), cloth, 0, .455 + .355, .005); c.rotation.x = Math.PI / 2 + .12; g.add(c); }
     g.add(mesh(new T.CylinderGeometry(.075, .085, .12, 20), flesh, 0, .85, 0));
     if (apron) {
@@ -324,12 +324,25 @@ export function makeSammer(scene, scale = .82, big = 1.28) {
     const lean = new T.Group(); root.add(lean); lean.add(fig.group);
     const shadow = blob(1.15); root.add(shadow);
     const head = makeHead(big * scale); scene.add(root, head.mesh);
-    const anchor = new T.Vector3();
+    const anchor = new T.Vector3(), jelly = { x: 0, v: 0 }; let fat = 0, belly = null;
     return {
-        root, lean, fig, head, shadow,
+        root, lean, fig, head, shadow, jelly, get size() { return fat; },
+        // 0 is Sammer. 1 is what happens when you change at the wrong station.
+        fat(k) {
+            if (!belly) {
+                if (k <= 0) return; belly = new T.Group(); fig.group.add(belly);
+                belly.add(mesh(new T.SphereGeometry(.5, 48, 32), fig.parts.flesh)); belly.add(mesh(new T.SphereGeometry(.512, 48, 28, 0, Math.PI * 2, 0, 1.92), fig.parts.cloth)); const hem = mesh(new T.TorusGeometry(.481, .016, 10, 60), fig.parts.cloth, 0, -.175, 0); hem.rotation.x = Math.PI / 2; belly.add(hem);
+                belly.add(mesh(new T.SphereGeometry(.026, 14, 10), vinyl("#5b3323"), 0, -.25, .43, false));
+            }
+            fat = k; const { armL, armR, legL, legR } = fig.parts, b = Math.min(1, k * 4); belly.visible = k > .02; belly.position.set(0, lerp(.58, .68, k), .04 * k);
+            for (const [d, arm, leg] of [[-1, armL, legL], [1, armR, legR]]) { arm.position.set(d * lerp(.205, .53, k), lerp(.755, .9, k), 0); arm.rotation.z = d * lerp(.11, 1.05, k); arm.scale.setScalar(1 + .6 * k); leg.position.x = d * lerp(.105, .23, k); leg.scale.set(1 + .7 * k, 1, 1 + .45 * k); }
+            shadow.scale.setScalar(1 + k * .9); belly.userData.s = lerp(.4, 1.2, k) * b;
+        },
         update(dt, camera) {
+            jelly.v += (-150 * jelly.x - 5.5 * jelly.v) * dt; jelly.x += jelly.v * dt;
+            if (belly && belly.visible) { const q = belly.userData.s || .01, j = clamp(jelly.x, -.3, .3); belly.scale.set(q * (1 + j * .6), q * (1 - j), q * (1 + j * .6)); }
             root.updateMatrixWorld(true);
-            anchor.set(.005, .845, .17); fig.group.localToWorld(anchor);
+            anchor.set(.005, lerp(.845, 1.13, fat), lerp(.17, .5, fat)); fig.group.localToWorld(anchor);
             head.update(dt, camera, anchor);
         }
     };
@@ -490,6 +503,7 @@ export function pop(text, at, kind = "") {
     if (!view.camera) return; if (at.isObject3D) { at.getWorldPosition(spot); spot.y += .55; } else spot.copy(at); spot.project(view.camera); const b = document.createElement("span"); b.className = "pop " + kind; b.textContent = text;
     b.style.left = clamp((spot.x + 1) / 2, .16, .84) * 100 + "%"; b.style.top = clamp((1 - spot.y) / 2, .2, .86) * 100 + "%"; $("pops").append(b); const half = b.offsetWidth / 2 + 10; b.style.left = clamp((spot.x + 1) / 2 * view.w, half, view.w - half) + "px"; setTimeout(() => b.remove(), 1500);
 }
+export const setFace = (name, url) => { faces[name] = url; };
 export function hushLine() { clearTimeout(lineTimer); $("line").classList.remove("on"); }
 export function hint(text) { const el = $("hint"); el.textContent = text || ""; el.classList.toggle("on", !!text); }
 export function shout(text, colour = "#fff", small = false) { const el = $("shout"); el.classList.toggle("small", small); el.textContent = text; el.style.color = colour; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); }

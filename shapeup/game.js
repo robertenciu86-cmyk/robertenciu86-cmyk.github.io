@@ -2,6 +2,7 @@
 import * as E from "./engine.js";
 import * as L from "./levels.js";
 import * as P from "./props.js";
+import * as D from "./detour.js";
 import { hairyTitle } from "./title.js";
 const { $, beard, setBeard } = E;
 
@@ -12,7 +13,7 @@ const tree = (() => { const t = P.treeTex().image, c = document.createElement("c
 // Runs one level behind the roundel and tidies up the previous scene.
 let at = 0;
 async function play(card, make) {
-    const lift = await E.interlude({ from: at, to: at, ...card }); at = card.to ?? at; $("board").hidden = true; E.hideButton(); await loaded; faces();
+    const lift = await E.interlude({ from: at, to: at, ...card }); at = card.to ?? at; $("board").hidden = $("route").hidden = true; E.hideButton(); await loaded; faces();
     if (old) { E.dispose(old); old = null; } const [result, scene] = await make(lift); old = scene; return result;
 }
 // Keep trying a level until the beard stays under control.
@@ -24,16 +25,19 @@ async function cut(make) { E.cutSound(.5); faces(); const was = old; const [r, s
 let faced = false;
 const faces = () => { if (faced) return; faced = true; E.portrait("Mum", E.makeMum()); E.portrait("Barber", E.makeBarber()); E.portrait("Tourist", E.makePerson({ top: "#f3f3ef", hair: "#d9a441", skin: "#efc4a6", style: "cap" })); };
 async function catchTrain(where, card) {
-    const names = { metropolitan: "Metropolitan", jubilee: "Jubilee", circle: "Circle", hammersmith: "H&C" }, stop = where === "baker" ? 2 : 1;
+    const names = { metropolitan: "Metropolitan", jubilee: "Jubilee", circle: "Circle", hammersmith: "H&C" }, stop = where === "baker" ? 2 : 1, home = where === "baker" ? "Baker Street" : "Wembley Park"; D.preload();
     for (let c = card; ;) {
         const t = await leg(c, (rd) => L.platform(where, rd));
-        if (t.ok) { await leg({ img: t.line === "jubilee" ? "jub.jpg" : "priority.jpg", title: names[t.line], text: t.ok.length > 2 ? `${t.ok.length - 1} stops to ${t.ok[t.ok.length - 1]}` : `One stop to ${t.ok[1]}`, to: stop + 1 }, (rd) => L.ride(t, rd)); return; }
-        L.tally.hits++; E.growBeard(.12); if (beard.level >= 1) setBeard(.6); c = { img: "towers.webp", title: t.to, text: t.bad[1], to: stop };
+        if (t.ok) { const d = D.divert(t.line, stop === 2), dest = stop === 2 ? "Edgware Road" : "Baker Street", r = await leg({ img: t.line === "jubilee" ? "jub.jpg" : "priority.jpg", title: names[t.line], text: t.ok.length > 2 ? `${t.ok.length - 1} stops to ${t.ok[t.ok.length - 1]}` : `One stop to ${t.ok[1]}`, to: stop + 1 }, (rd) => L.ride({ ...t, divert: d }, rd)); if (r === "diverted") await cut((rd) => D.detour(home, d.who, home, rd, { ...d, dest })); return; }
+        L.tally.hits++; E.growBeard(.12); if (beard.level >= 1) setBeard(.6);
+        // Wrong train: a real set of connections takes him to Rob or Ridwan, who feed him. Then back to the same platform.
+        const who = D.next(); await play({ img: "towers.webp", title: t.to, text: t.bad[1], to: stop }, (rd) => D.detour(t.to, who, home, rd));
+        L.tally.fat = .8; c = { img: `${who}-face.webp`, title: home, text: where === "baker" ? "Rolled back. Which one goes to Edgware Road?" : "Rolled back. Which one goes to Baker Street?", to: stop };
     }
 }
 
 async function journey(from = 0) {
-    if (playing) return; playing = true; Object.assign(L.tally, { shawarmas: 0, worst: 0, razor: 0, hits: 0 }); L.debug.rode = false; setBeard(.3); beard.shown = beard.stage; at = Math.min(4, [0, 0, 1, 2, 3, 4, 4, 4, 4][from]); Object.assign(E.fx, { grey: 0, warm: 0, lens: 9, zoom: 0, danger: 0 });
+    if (playing) return; playing = true; Object.assign(L.tally, { shawarmas: 0, worst: 0, razor: 0, hits: 0, fat: 0 }); L.debug.rode = false; D.shuffle(); setBeard(.3); beard.shown = beard.stage; at = Math.min(4, [0, 0, 1, 2, 3, 4, 4, 4, 4][from]); Object.assign(E.fx, { grey: 0, warm: 0, lens: 9, zoom: 0, danger: 0 });
     if (!from) E.renameStop(0, "", "The park");
     const done = $("end").hidden; setTimeout(() => { $("title").classList.add("off"); $("end").hidden = true; $("hud").style.opacity = 1; }, done ? 640 : 640);
     if (from < 1) await leg({ img: tree, title: "The park", text: "No lights. Dangerous people. The only way out.", to: 0 }, L.lawn);
@@ -73,6 +77,8 @@ $("go").onclick = () => { E.audioStart(); if (window.speechSynthesis) speechSynt
 $("again").onclick = () => { E.audioStart(); journey(); };
 $("mute").onclick = () => { const m = $("mute").getAttribute("aria-pressed") !== "true"; $("mute").setAttribute("aria-pressed", String(m)); E.setMuted(m); };
 // #leg=3 starts part-way through, for testing.
-const jump = /leg=(\d)/.exec(location.hash); window.shapeup = { E, L, journey };
+const jump = /leg=(\d)/.exec(location.hash); window.shapeup = { E, L, D, journey };
+// #detour=Uxbridge-dag goes straight to a wrong train.
+const lost = /detour=(\w+)-(dag|tot)/.exec(location.hash); if (lost) { $("title").classList.add("off"); $("hud").style.opacity = 1; E.audioStart(); playing = true; play({ img: "towers.webp", title: lost[1], text: "Wrong train." }, (rd) => D.detour(lost[1], lost[2], "Wembley Park", rd)).then(() => { playing = false; L.tally.fat = .8; journey(2); }); }
 if (jump) { E.audioStart(); journey(+jump[1]); }
 hairyTitle($("logo"), () => !$("title").classList.contains("off"));

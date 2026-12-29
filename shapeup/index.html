@@ -66,7 +66,7 @@
         #line.high { bottom: auto; top: calc(env(safe-area-inset-top) + 146px); }
         #line.on { opacity: 1; transform: none; } #line b { display: block; font-weight: 400; font-size: .85rem; color: var(--navy); }
         #hint { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 34px); text-align: center; font-size: 1.12rem; text-shadow: 0 2px 9px #000, 0 0 3px #000; opacity: 0; pointer-events: none; transition: opacity .25s; }
-        #hint.on { opacity: 1; }
+        #hint.on { opacity: 1; } #hint.urge { font-size: 1.7rem; color: #ffd75e; animation: urge .33s ease-in-out infinite alternate; } @keyframes urge { to { transform: scale(1.09); } }
         body:has(#action:not([hidden])) #hint { bottom: calc(env(safe-area-inset-bottom) + 94px); }
         body:has(#action:not([hidden])) #line:not(.high) { bottom: calc(env(safe-area-inset-bottom) + 128px); }
         #shout { position: fixed; left: 0; right: 0; top: 40%; text-align: center; font-size: clamp(3rem, 19vw, 8rem); line-height: .95; text-shadow: 0 5px 0 rgba(0,0,0,.35), 0 8px 34px rgba(0,0,0,.6); opacity: 0; pointer-events: none; }
@@ -77,6 +77,25 @@
         .big:active { transform: translateY(3px); box-shadow: 0 2px 0 #8f1512; }
         #action { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 26px); transform: translateX(-50%); min-width: 210px; z-index: 3; white-space: nowrap; }
         #action:active { transform: translate(-50%, 3px); }
+
+        /* The wrong train: a line diagram on the carriage doors, which then slide open */
+        #route { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+        .door { position: absolute; top: 0; bottom: 0; width: 50.2%; background: linear-gradient(90deg, #c9ced6, #f3f5f7 30%, #dfe3e8 80%, #a9b0bb); transition: transform .75s cubic-bezier(.6,0,.2,1); } .door:first-child { left: 0; border-right: 5px solid #22252c; } .door:nth-child(2) { right: 0; border-left: 5px solid #22252c; transform: scaleX(1); }
+        .door::before { content: ""; position: absolute; left: 12%; right: 12%; top: 17%; height: 48%; border: 6px solid #2b2f38; border-radius: 26px; background: linear-gradient(100deg, transparent 20%, rgba(255,226,168,.75) 24% 27%, transparent 31%, transparent 60%, rgba(255,226,168,.5) 63% 65%, transparent 69%) 0 0/260px 100%, #0b0d12; animation: tunnel .55s linear infinite; }
+        .door::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13%; background: #0019a8; border-top: 6px solid #ffd21f; }
+        @keyframes tunnel { to { background-position: 260px 0, 0 0; } }
+        #route.open .door:first-child { transform: translateX(-102%); } #route.open .door:nth-child(2) { transform: translateX(102%); } #route.open #plan { opacity: 0; transform: translate(-50%, -46%) scale(.94); }
+        #plan { position: absolute; left: 50%; top: 51%; transform: translate(-50%, -50%); width: min(86vw, 370px); padding: 15px 18px 13px; background: #fff; color: #14183a; border-radius: 8px; box-shadow: 0 12px 38px rgba(0,0,0,.5); transition: opacity .25s, transform .25s; }
+        #plan p { margin: 0; font-size: 1.22rem; line-height: 1.15; color: var(--navy); } #plan #plantime { min-height: 1.5em; margin-top: 8px; padding-top: 8px; border-top: 2px solid #dfe3ee; font-size: 1.02rem; color: #14183a; } #plan ol { position: relative; margin: 12px 0 0; padding: 0; list-style: none; }
+        #plan li { position: relative; min-height: 26px; padding: 1px 0 0 38px; font-size: 1.08rem; line-height: 1.2; opacity: .3; transition: opacity .2s; } #plan li.at { opacity: 1; } #plan li small { display: block; padding: 5px 0 13px; font-size: .84rem; color: #4d546f; }
+        #plan li::after { content: ""; position: absolute; z-index: 1; left: 7px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid #14183a; } #plan li i { position: absolute; left: 12px; top: 12px; width: 8px; height: 100%; background: var(--c); transform: scaleY(var(--k, 0)); transform-origin: top; } #plan li.over i { background: linear-gradient(90deg, var(--c) 0 32%, #fff 32% 68%, var(--c) 68%); } #plan li.walk i { background: repeating-linear-gradient(var(--c) 0 5px, transparent 5px 10px); }
+        #plan img { position: absolute; z-index: 2; left: -8px; top: -17px; width: 46px; height: 57px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+
+        #bob, #meter { transition: opacity .3s; } #hud.clear #bob, #hud.clear #meter { opacity: 0; }
+        /* Overfed */
+        #stuffed { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 13%); padding: 0 20px; text-align: center; pointer-events: none; animation: slam .5s cubic-bezier(.2,1.5,.4,1) both; } #stuffed h2 { margin: 0; font-weight: 400; font-size: clamp(3.3rem, 21vw, 8rem); line-height: .9; color: #ff3b2f; text-shadow: 0 5px 0 #4a0805, 0 10px 40px #000; transform: rotate(-4deg); } #stuffed p { margin: 20px auto 0; max-width: 19em; font-size: 1.2rem; text-wrap: balance; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+        @keyframes slam { 0% { opacity: 0; transform: scale(2.6); } }
+        #line[data-who="Driver"] { --c: #14183a; } #line[data-who="Rob"] { --c: #6b3414; } #line[data-who="Ridwan"] { --c: #a8320a; }
 
         #title, #end { position: fixed; inset: 0; overflow: hidden; background: var(--deep); }
         /* Scene change: the view closes into a roundel */
@@ -129,6 +148,7 @@
 </head>
 <body>
     <canvas id="stage" aria-label="Sammer, a small man with a large head, making his way to the barbers"></canvas>
+    <div id="route" hidden aria-hidden="true"><i class="door"></i><i class="door"></i><div id="plan"><p id="planfrom"></p><ol></ol><p id="plantime"></p></div></div>
     <div id="hud">
         <canvas id="bob" width="312" height="387" role="img" aria-label="Sammer's current beard"></canvas>
         <div id="meter">
@@ -146,6 +166,7 @@
     <div id="warn" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3.300" fill="#fff"/></svg><span></span></div>
     <div id="card" hidden><div id="shade"></div><div id="disc"><div id="cardimg"></div></div><div id="ring"></div><div id="sign"><h2 id="cardtitle"></h2></div>
         <div id="under"><p id="cardtext"></p><div id="map" aria-hidden="true"><img id="token" alt=""><ol><li>The park</li><li>Wembley Park</li><li>Baker Street</li><li>Edgware Road</li><li>The barbers</li></ol></div></div></div>
+    <div id="stuffed" role="status" hidden><h2></h2><p></p></div>
     <button id="action" class="big" type="button" hidden></button>
 
     <main id="title">

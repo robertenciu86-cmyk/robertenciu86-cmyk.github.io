@@ -4,7 +4,7 @@ import * as E from "./engine.js";
 import * as P from "./props.js";
 const { $, clamp, lerp, rand, pick, ease, tween, wait, tex, mesh, vinyl, glow, beard, fx, input, line, hint, shout, tone, hiss, growBeard } = E;
 const std = P.std;
-export const tally = { shawarmas: 0, worst: 0, razor: 0, hits: 0 };
+export const tally = { shawarmas: 0, worst: 0, razor: 0, hits: 0, fat: 0 };
 export const debug = {};
 const camera = (fov, x, y, z, tx, ty, tz) => { const c = new T.PerspectiveCamera(fov, E.view.w / E.view.h, .05, 400); c.position.set(x, y, z); c.lookAt(tx, ty, tz); return c; };
 const lost = () => beard.level >= 1;
@@ -260,12 +260,12 @@ export async function platform(where, ready) {
     const sam = E.makeSammer(s, .82, 1.45); sam.root.position.set(-.34, 0, -.95); sam.head.light(baker ? "#bcab97" : "#b7b7c4", baker ? "#8f775a" : "#8a7a6c", [.4, .7, .6], baker ? "#ffd9a0" : "#ffbf96", [.8, .4]);
     const all = BOARDS[where], bad = all.filter((t) => t.bad).sort(() => Math.random() - .5), good = all.filter((t) => t.ok).sort(() => Math.random() - .5), order = [bad[0], good[0], bad[1], good[1], bad[2]];
     if (Math.random() < .35) [order[0], order[1]] = [order[1], order[0]];
-    const board = $("board"), roll = rumble(); let tr = null, i = 0, waiting = true;
+    if (tally.fat > 0) sam.fat(tally.fat); const board = $("board"), roll = rumble(); let tr = null, i = 0, waiting = true;
     const draw = () => { board.innerHTML = ""; for (let k = 0; k < 3; k++) { const o = order[(i + k) % 5], d = document.createElement("div"); d.innerHTML = `<span></span><span>${k ? k * 3 + " min" : "Due"}</span>`; d.firstChild.textContent = `${k + 1} ${o.to}`; board.append(d); } };
-    E.show(s, cam, (dt, t) => { if (waiting) growBeard(dt * .004); track(); sam.fig.stand(); sam.head.tilt = Math.sin(t * 1.4) * .035; sam.update(dt, cam); }, { bloom: .4, vignette: .6 });
+    E.show(s, cam, (dt, t) => { if (waiting) growBeard(dt * .004); track(); if (tally.fat > 0) { tally.fat = Math.max(0, tally.fat - dt * .045); sam.fat(tally.fat); } sam.fig.stand(); sam.head.tilt = Math.sin(t * 1.4) * .035; sam.update(dt, cam); }, { bloom: .4, vignette: .6 });
     function rumble() { return E.rumble(); }
     await ready(); draw(); board.hidden = false; await wait(.4);
-    line(baker ? "Tourist" : "Sammer", baker ? "Edgware Road? Northern line! No, wait. That's Edgware." : "Baker Street. Which one goes into town?", 3.4);
+    if (tally.fat > 0) line("Sammer", pick(["I'll walk it off on the platform.", "Nobody saw that. Which one is it?", "Right. Reading the board this time."]), 3.4); else line(baker ? "Tourist" : "Sammer", baker ? "Edgware Road? Northern line! No, wait. That's Edgware." : "Baker Street. Which one goes into town?", 3.4);
     let result = null;
     while (!result) {
         const o = order[i % 5]; tr = P.train(o.line, o.to); tr.position.set(EDGE - .12 - tr.W / 2, 0, -120); s.add(tr); draw(); hint("");
@@ -274,7 +274,7 @@ export async function platform(where, ready) {
         const go = await Promise.race([E.button("Get on"), wait(4.4).then(() => false)]); E.hideButton(); hint("");
         if (go) result = o; else { hiss(.4, { f: 2200, v: .2 }); roll.set(.5, .6); const cur = tr; await tween(1.5, (k) => { cur.position.z = lerp(-6.6, 75, k * k); roll.set(.5 * (1 - k), .6 + k); }, (k) => k); s.remove(cur); E.dispose(cur); i++; if (o.ok) E.pop("That was mine!", sam.head.mesh); if (lost()) { result = "lost"; } }
     }
-    waiting = false; board.hidden = true; roll.stop(); return [result, s];
+    waiting = false; if (result.ok) tally.fat = 0; board.hidden = true; roll.stop(); return [result, s];
 }
 
 export async function ride(o, ready) {
@@ -313,6 +313,8 @@ export async function ride(o, ready) {
             shove *= Math.exp(-3.6 * dt); const ctl = (input.right ? 1 : 0) - (input.left ? 1 : 0);
             if (down > 0) { down -= dt; vel = 0; ang += (0 - ang) * Math.min(1, dt * (down < .5 ? 9 : 0)); } else { vel += (Math.sin(ang) * 3.4 + shove + ctl * 6.4) * dt; vel *= Math.exp(-1.15 * dt); ang += vel * dt; }
             if (Math.abs(ang) > .98 && down <= 0) { down = 1.15; ang = Math.sign(ang) * 1.35; tally.hits++; growBeard(.09); fx.shake = .13; E.buzzPhone(90); hiss(.25, { f: 300, v: .5 }); sam.head.kick(-Math.sign(ang) * 8, 1.5); E.pop(pick(["Can't reach!", "I'm fine", "Ow"]), sam.head.mesh, "bad"); }
+            // Even the right train can be diverted: the lights go, the driver mumbles, and it is out of his hands
+            if (o.divert && T0 >= o.divert.at && down <= 0 && !lost()) { state = "diverted"; tween(.8, (k) => { ang *= 1 - k; }); hint(""); done("diverted"); return; }
             if (T0 >= 1 || lost()) { state = "end"; done(lost() ? "lost" : true); }
         }
         sam.root.rotation.z = -ang; sam.head.tilt = -ang * .8; const p = sam.fig.parts, w = Math.sin(t * 13) * .12; p.armL.rotation.z = -2.75 + w - ang * .5; p.armR.rotation.z = 2.75 + w - ang * .5; p.foreL.rotation.x = p.foreR.rotation.x = 0; p.legL.rotation.z = -.16; p.legR.rotation.z = .16;
@@ -320,7 +322,13 @@ export async function ride(o, ready) {
     }, { bloom: .3, vignette: .5 });
     debug.skip = () => { state = "end"; done(true); }; debug.sam = sam;
     await ready(); board.hidden = false; hint("◀  hold to balance  ▶"); setTimeout(() => state === "ride" && hint(""), 5000); if (!debug.rode) line("Sammer", "Can't reach the handrail. I'll surf it.", 2.4); debug.rode = true;
-    const r = await fin; hint(""); board.hidden = true; roll.stop(); return [r, s];
+    const r = await fin; hint("");
+    if (r === "diverted") {
+        const d = o.divert, b = lamp.color.clone(), glare = (k) => lamp.color.copy(b).multiplyScalar(k); hiss(.9, { f: 2400, to: 300, v: .5 }); tone(320, 1, { type: "sawtooth", to: 70, v: .16 }); fx.shake = .16; sam.head.kick(5, 1.2); E.buzzPhone([60, 40, 60]); roll.set(.12, .4);
+        for (const [v, t] of [[.1, .09], [1, .07], [.05, .16], [.8, .06], [.12, .3], [1, .1]]) { glare(v); fx.danger = (1 - v) * .4; await wait(t); }
+        fx.danger = 0; tone(660, .2, { v: .18 }); tone(495, .4, { v: .18, at: .2 }); ledSet(d.sign); board.querySelector("span").textContent = d.sign; line("Driver", d.say, 0); E.say(d.say, { pitch: .7, rate: 1.05 }); await wait(3.4); line("Sammer", pick(["No. No no no.", "But I got the right one!", "I read the board and everything."]), 0); roll.set(.7, 2); await wait(1.4); E.hushLine();
+    }
+    board.hidden = true; roll.stop(); return [r, s];
 }
 
 // ---------- 5. the barbers ----------
