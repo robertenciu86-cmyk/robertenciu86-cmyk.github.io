@@ -8,7 +8,7 @@ export const tally = { shawarmas: 0, worst: 0, razor: 0, hits: 0, fat: 0 };
 export const debug = {};
 const camera = (fov, x, y, z, tx, ty, tz) => { const c = new T.PerspectiveCamera(fov, E.view.w / E.view.h, .05, 400); c.position.set(x, y, z); c.lookAt(tx, ty, tz); return c; };
 const lost = () => beard.level >= 1;
-const track = () => { tally.worst = Math.max(tally.worst, beard.stage); };
+const track = () => { beard.risk = beard.level < 1; tally.worst = Math.max(tally.worst, beard.stage); };
 
 const NIGHT = { base: "#05070f", boxes: [[0, 6, -4, 6, .4, 2, "#ffc27a", 5], [-6, 2, 0, .3, 3, 8, "#ff3b5c", 2.2], [6, 2, 0, .3, 3, 8, "#36d1ff", 2.2], [0, 3, 7, 5, 2, .3, "#8f7bff", 1.6]] };
 const DUSK = { base: "#29446f", boxes: [[0, 9, 0, 16, .3, 16, "#6f9fe0", 1.5], [0, 1, -9, 18, 1.4, .3, "#ffb884", 2.2], [-7, 3, 3, .3, 4, 5, "#ffd9a6", 1.6]] };
@@ -76,8 +76,8 @@ export async function lawn(ready) {
             if (moving) {
                 sam.root.position.z += dt * (phase === "open" ? .5 : 1.02); sam.fig.run(dt, 8.5); stepT -= dt; if (stepT < 0) { stepT = .36; hiss(.06, { f: 900, v: .12 }); sam.head.kick(rand(-.9, .9), .25); }
                 const grace = looks ? .38 : 1.2; if (phase === "open" && open > .9 && (caught += dt) > grace) {
-                    state = "scare"; E.pad(null); tally.hits++; if (looks) growBeard(.11); shout("AAAH!", "#fff"); E.say("Aaah!", { pitch: 1.9, rate: 1.2 }); tone(700, .5, { type: "sawtooth", to: 1150, v: .2 }); fx.shake = .12; E.buzzPhone(120); sam.head.kick(7, 1.6);
-                    const from = z; tween(.7, (k) => { sam.root.position.z = Math.max(START, from - 2.7 * k); }).then(() => { state = lost() ? "lost" : "play"; phase = "closed"; timer = 1.5; looks++; if (state === "lost") done("lost"); });
+                    state = "scare"; E.pad(null); tally.hits++; if (looks) growBeard(.11); shout("AAAH!", "#fff", false, "Caught moving!"); E.say("Aaah!", { pitch: 1.9, rate: 1.2 }); tone(700, .5, { type: "sawtooth", to: 1150, v: .2 }); fx.shake = .12; E.buzzPhone(120); sam.head.kick(7, 1.6);
+                    const from = z; tween(1.25, (k) => { sam.root.position.z = Math.max(START, from - 2.7 * Math.min(1, k * 1.7)); }).then(() => { state = lost() ? "lost" : "play"; phase = "closed"; timer = 1.5; looks++; if (state === "lost") done("lost"); });
                 }
             }
             if (phase !== "open" || !moving) caught = 0;
@@ -97,7 +97,7 @@ export async function lawn(ready) {
     let caught = 0;
 
     async function reveal() {
-        E.pad(null); await wait(.3); line("Sammer", "He's right there. Tell Mum I love her.", 0); await wait(2.1); E.hushLine();
+        E.pad(null); await wait(.3); line("Sammer", "The dangerous man is right there. Tell Mum I love her.", 0); await wait(2.7); E.hushLine();
         tone(1500, .05, { type: "square", v: .3 }); await wait(.12); fx.flash = 1; crickets.stop(); home.visible = true; trail.visible = disc.visible = halo.visible = false; bins.forEach((b) => b.userData.real());
         house.material.color.set("#fff").multiplyScalar(1.02); s.background.copy(dusk); s.fog.color.copy(dusk); s.fog.near = 24; s.fog.far = 70; porch.intensity = 9; flood.intensity = 2.6; sky.intensity = 1.7; s.environmentIntensity = .8; bulb.material.color.set("#ffdca8").multiplyScalar(.8);
         gnome.material.color.set("#fffaf2"); moon.intensity = .5; sam.head.u.amb.value.set("#e6dcd2"); sam.head.u.key.value.set("#a89070"); sam.head.u.rim.value.set("#8a6a48"); trees.forEach((o) => { o.visible = Math.abs(o.position.z + 4) < 5 && Math.random() < .5; });
@@ -105,9 +105,9 @@ export async function lawn(ready) {
         const p0 = cam.position.clone(), l1 = new T.Vector3(.2, 1.9, -6), at = new T.Vector3(); mist.forEach((w) => { w.visible = false; });
         tween(1.1, (k) => { trees.forEach((o) => { const q = lerp(1, .1, k); o.scale.setScalar(q); o.position.y = o.userData.h * q / 2; o.position.x = lerp(o.userData.x, Math.sign(o.userData.x) * 2.7, k); }); });
         tween(2.3, (k) => { cam.position.set(lerp(p0.x, .5, k), lerp(p0.y, 3.3, k), lerp(p0.z, 8.6, k)); cam.lookAt(at.lerpVectors(look, l1, k)); });
-        await wait(1.1); line("Mum", "Sammer! Why are you tiptoeing across the front lawn?", 0); E.renameStop(0, "Front lawn"); await wait(3.2);
+        await wait(1.1); line("Mum", "Sammer! Why are you tiptoeing across the front lawn?", 0); E.renameStop(0, "Front lawn", true); await wait(3.2);
         const p1 = cam.position.clone(), l2 = new T.Vector3(.34, .84, -2.2); tween(1.5, (k) => { cam.position.set(lerp(p1.x, .3, k), lerp(p1.y, 1.0, k), lerp(p1.z, 1.7, k)); cam.lookAt(at.lerpVectors(l1, l2, k)); });
-        await wait(1.4); line("Sammer", "There was a man. He's taller than me, Mum.", 0); await E.button("Walk to the station"); E.hushLine(); done(true);
+        await wait(1.4); line("Sammer", "Oh! I thought this was a very big park with a dangerous man but it's actually just my well-lit front lawn with a garden gnome!", 0); await E.button("Walk to the station"); E.hushLine(); done(true);
     }
     debug.skip = () => { state = "reveal"; done(true); }; debug.sam = sam; debug.near = () => { sam.root.position.z = END + .05; }; debug.phase = () => phase; debug.state = () => state;
     await ready(); line("Sammer", "Okay. Just get through the park.", 2.4); await wait(1.2); state = "play"; E.pad("go");
@@ -116,7 +116,7 @@ export async function lawn(ready) {
 
 // ---------- 2 and 4. running through London ----------
 export async function run(kind, ready) {
-    const park = kind === "park", s = new T.Scene(), cam = camera(52, 0, 2.75, 5.3, 0, 1.95, -6), LANE = .98;
+    const park = kind === "park", s = new T.Scene(), cam = camera(52, 0, 2.75, 5.3, 0, 1.95, -6), LANE = .98; cam.near = .3; cam.updateProjectionMatrix(); // more depth precision far away, where flat signs sit close together
     const road = new T.Group(), decor = [], tickers = []; s.add(road);
     if (park) {
         s.background = E.paint(8, 512, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#3f7ccd"); l.addColorStop(.5, "#7aaeea"); l.addColorStop(.62, "#e3b9a4"); l.addColorStop(1, "#a08a94"); g.fillStyle = l; g.fillRect(0, 0, w, h); });
@@ -138,11 +138,11 @@ export async function run(kind, ready) {
         back = new T.Mesh(new T.PlaneGeometry(48, 64), new T.MeshBasicMaterial({ map: tex("dream.jpg"), alphaMap: fade, transparent: true, fog: false, depthWrite: false })); back.renderOrder = -3; s.add(back);
         const sky = new T.Mesh(new T.PlaneGeometry(150, 66), new T.MeshBasicMaterial({ map: tex("towers.webp"), transparent: true, color: "#9db4dd", fog: false, depthWrite: false })); sky.position.set(-6, 26, -195); sky.renderOrder = -4; s.add(sky);
         for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; const t = P.tower(rand(20, 40)); t.position.x = sd * rand(15, 18); recycle(t, -Math.floor(i / 2) * 19 - 4, 114); }
-        for (let i = 0; i < 20; i++) { const sd = i % 2 ? 1 : -1, l = P.banner(Math.floor(i / 2), sd); l.position.x = sd * 2.75; recycle(l, -Math.floor(i / 2) * 9, 90); }
+        for (let i = 0; i < 14; i++) { const sd = i % 2 ? 1 : -1, k = i >> 1, l = P.banner(k % 6 + (sd > 0 ? 3 : 0), sd); l.position.x = sd * 2.75; recycle(l, -k * 12.6, 88.2); }
         for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1, l = P.fairyTree(); l.position.x = sd * 5.6; recycle(l, -Math.floor(i / 2) * 15 - 7.5, 90); }
     } else {
         // Real Edgware Road shopfronts, mirrored under a wet, see-through road.
-        const shops = [["albalad.jpg", 6.8, 5.0], ["ernight.jpg", 6.2, 4.75], ["spits.jpg", 3.6, 4.65], ["aldar.jpg", 7.2, 4.7]], wall = std({ map: P.bricks("#6b4436", "#7d5242", "#3b2c28"), roughness: .95 }), signs = [["شاورما", "SHAWARMA", "#ff3b30"], ["شيشة", "SHISHA", "#24b8ff"], ["عصير", "FRESH JUICE", "#38e07b"], ["مفتوح", "OPEN LATE", "#ff5fc4"], ["كباب", "KEBAB", "#ff9a1f"]];
+        const shops = [["albalad.jpg", 6.8, 5.0], ["ernight.jpg", 6.2, 4.75], ["spits.jpg", 3.6, 4.65], ["aldar.jpg", 7.2, 4.7]], wall = std({ map: P.bricks("#6b4436", "#7d5242", "#3b2c28"), roughness: .95 }), signs = [["شاورما", "SHAWARMA", "#ff3b30"], ["شيشة", "SHISHA", "#24b8ff"], ["عصير", "FRESH JUICE", "#38e07b"], ["مفتوح", "OPEN LATE", "#ff5fc4"], ["كباب", "KEBAB", "#ff9a1f"], ["بقلاوة", "BAKLAVA", "#ffd23b"], ["أهلاً وسهلاً", "WELCOME", "#2de2c0"]];
         wall.map.wrapS = wall.map.wrapT = T.RepeatWrapping; wall.map.repeat.set(4, 4); wall.userData.keep = false;
         const winLit = new T.MeshBasicMaterial({ color: new T.Color("#ffca85").multiplyScalar(.95) }), winOff = std({ color: "#0c1220", roughness: .1 });
         for (const sd of [-1, 1]) {
@@ -161,6 +161,7 @@ export async function run(kind, ready) {
             }
         }
         for (let i = 0; i < 8; i++) { const sd = i % 2 ? 1 : -1, h = P.shisha(pick(["#2563ff", "#17b978", "#c026d3", "#ff7a00"])); h.position.x = sd * 2.45; tickers.push(h); recycle(h, -i * 9 - 3, 72); }
+        for (let i = 0; i < 5; i++) { const l = P.garland(7.4); l.position.y = 5.1; recycle(l, -i * 14.8 - 9, 74); }
         for (const sd of [-1, 1]) { const k = mesh(new T.BoxGeometry(1.5, .1, 170), std({ color: "#4a4a50", roughness: .35 }), sd * 3.15, .05, -70, false); s.add(k); }
     }
 
@@ -173,35 +174,59 @@ export async function run(kind, ready) {
         E.pick(blocks); blocks.sort(() => Math.random() - .5).slice(0, n).forEach((l) => {
             const r = Math.random();
             if (park) { if (r < .3) spawn(P.aBoard(row + l + 1), l, "ad"); else if (r < .48) spawn(P.toLet(), l, "ad"); else { const a = E.makeAgent(); a.group.scale.setScalar(1.25); spawn(a.group, l, "agent", { fig: a }); } }
-            else if (r < .56) { const h = P.shisha(pick(["#2563ff", "#17b978", "#c026d3"])); h.scale.setScalar(1.2); spawn(h, l, "shisha"); } else spawn(P.supercar(pick(["#b6f500", "#ff6a00", "#ffd400", "#e4002b"])), l, "car", { rush: 5 });
+            else if (r < .4) { const h = P.shisha(pick(["#2563ff", "#17b978", "#c026d3"])); h.scale.setScalar(1.2); spawn(h, l, "shisha"); } else spawn(P.supercar(pick(["#b6f500", "#ff6a00", "#ffd400", "#e4002b"])), l, "car", { rush: 5 });
         });
         for (let k = 0; k < (Math.random() < .5 ? 2 : 1); k++) { const o = park ? P.oilBottle() : P.shawarma(); o.scale.setScalar(park ? 1.15 : 1.25); spawn(o, free, null, { y: .35, spin: true, z: -k * 2.2 }); things[things.length - 1].o.position.z -= k * 2.2; }
     }
     const offs = [E.onSwipe((d) => { if (state !== "play") return; const to = clamp(lane + (d === "left" ? -1 : d === "right" ? 1 : 0), -1, 1); if (to !== lane) { sam.head.kick((lane - to) * 2.6); lane = to; hiss(.1, { f: 1800, to: 700, v: .12 }); } })];
-    let streak = 0; const PITCH = ["Renting?", "Quick question!", "Seen our gym?", "Two-bed?", "Got a minute?", "Bills included!"], OUCH = { ad: "Ow!", agent: "No thanks!", shisha: "*cough*", car: "Bro!" }; let chat = 0, treats = 0, walking = false;
-    // Passers-by who do not want to be seen with that beard.
-    const folk = park ? [] : Array.from({ length: 8 }, (_, i) => { const f = E.makeLocal(i); f.group.scale.setScalar(1.35); f.group.position.x = (i % 2 ? 1 : -1) * 2.3; f.turn = 0; recycle(f.group, -i * 9 - 7, 72); return f; });
+    let streak = 0; const PITCH = ["Renting?", "Quick question!", "Seen our gym?", "Two-bed?", "Got a minute?", "Bills included!"], OUCH = { ad: "Ow!", agent: "No thanks!", car: "Bro!" }, FLAVOUR = ["Double apple", "Mint!", "Grape!", "Lemon!"], TUT = ["Ya Allah…", "That beard, habibi…", "Tut tut tut", "Who did that to you?", "Wallah, look at him", "Astaghfirullah"]; let chat = 0, tut = 0, tuts = 0, flavour = 0, treats = 0, walking = false;
+    // The regulars: every one of them immaculate, and looking down at him as he goes by.
+    const folk = park ? [] : Array.from({ length: 10 }, (_, i) => { const f = E.makeSharp(i, { stern: true }); f.group.scale.setScalar(1.62); f.group.position.x = (i % 2 ? 1 : -1) * 2.3; f.turn = 0; f.pose = i % 3; recycle(f.group, -i * 7.4 - 7, 74); return f; });
+    // Shisha smoke: he runs through it, gets a lungful, and no harm done.
+    const haze = park ? [] : Array.from({ length: 12 }, () => { const w = new T.Sprite(new T.SpriteMaterial({ map: E.smokeTex, color: "#dcd8f2", transparent: true, depthWrite: false, opacity: 0 })); w.renderOrder = 8; w.userData.t = 9; s.add(w); return w; });
+    const puff = (o) => {
+        haze.forEach((w, i) => { w.position.set(x + rand(-.5, .5), rand(.7, 2.1), rand(-.7, 1)); w.userData = { t: -i * .03, x: rand(-.5, .5), y: rand(.15, .7), s: rand(.7, 1.3) }; }); fx.woozy = .8; sam.head.kick(rand(-2, 2), .7); E.pop(FLAVOUR[flavour++ % FLAVOUR.length], sam.head.mesh, "smoke");
+        for (let i = 0; i < 7; i++) tone(rand(170, 300), .07, { to: rand(320, 460), v: .16, at: i * .055 }); hiss(1.1, { f: 420, to: 1500, v: .22, at: .1 }); const d = o.position.x >= x ? 1 : -1, x0 = o.position.x; tween(.35, (q) => { o.position.x = x0 + d * q * .8; o.rotation.z = -d * Math.sin(q * 3.1) * .3; });
+    };
+    // The barbers stands at the end of the road from the start, so running up to it is only running.
+    const STOP = 4.6, last = park ? goal : goal + 15.4; let shop = null, boss = null;
+    if (!park) {
+        shop = new T.Group(); for (const f of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(5.6, 3.55), new T.MeshBasicMaterial({ map: tex("barber.jpg"), color: f > 0 ? "#d8d0c6" : "#8a847c", side: T.DoubleSide })); m.position.set(0, f * 2.1, -.4); m.scale.y = f; shop.add(m); }
+        shop.add(mesh(new T.BoxGeometry(8.6, 18, .3), std({ color: "#101218", roughness: .4 }), 0, 0, -.7, false)); shop.add(mesh(E.box(6.2, 1.15, .3, .05), std({ color: "#15161c", roughness: .3 }), 0, 4.45, -.15, false));
+        const n = P.neon("حلاق", "TOP QUALITY BARBERS", "#ffb000", 768, 260, 1.12); n.scale.set(4.5, 4.5, 1); n.position.set(0, 4.48, .05); shop.add(n);
+        for (const d of [-1, 1]) { const pole = P.barberPole(1.9); pole.position.set(d * 2.15, 1.0, 0); tickers.push(pole); shop.add(pole); }
+        boss = E.makeBarber(); boss.group.scale.setScalar(1.55); boss.group.position.set(.95, 0, .5); shop.add(boss.group); const l = new T.PointLight("#ffd9a0", 22, 9, 1.6); l.position.set(0, 3, 2.4); shop.add(l); shop.position.z = -last - STOP; s.add(shop);
+    }
     const tune = park ? E.stroll() : E.music();
     E.show(s, cam, (dt, t) => {
-        const cruise = state !== "stop" && state !== "end" ? (park ? 10.2 : 11.2) + dist * .008 : 0; speed += (cruise * (safe > .9 ? .45 : 1) - speed) * Math.min(1, dt * 3); safe = Math.max(0, safe - dt);
-        const step = speed * dt; dist += step; if (state === "play") { growBeard(dt * .007); track(); E.trip(dist / goal); }
+        const cruise = state !== "stop" && state !== "end" ? (park ? 10.2 : 11.2) + dist * .008 : 0, left = Math.max(0, last - dist); speed += (cruise * (safe > .9 ? .45 : 1) - speed) * Math.min(1, dt * 3); safe = Math.max(0, safe - dt);
+        // pull up outside the shop: the road, the shops and the barbers all slow down together
+        if (shop && state === "arrive") { speed = Math.min(speed, left * 2.2 + .2); if (left < .02) { state = "stop"; speed = 0; } }
+        const step = shop && state === "arrive" ? Math.min(left, speed * dt) : speed * dt; dist += step; if (state === "play") { growBeard(dt * .007); track(); E.trip(dist / goal); }
         gt.offset.y = (gt.offset.y + step / 170 * gt.repeat.y) % 1;
-        decor.forEach(({ o, span }) => { o.position.z += step; if (o.position.z > 11) o.position.z -= span; }); tickers.forEach((k) => k.tick(dt));
+        decor.forEach(({ o, span }) => { o.position.z += step; if (o.position.z > 11 && state !== "stop") o.position.z -= span; if (o.userData.fade) o.userData.fade(clamp((o.position.z + span - 11) / 16)); if (shop) o.visible = o.position.z > shop.position.z + .6; }); tickers.forEach((k) => k.tick(dt));
+        if (shop) { shop.position.z = dist - last - STOP; boss.parts.armR.rotation.z = 2.4 + Math.sin(t * 9) * .35; }
+        haze.forEach((w) => { const u = w.userData; if (u.t >= 1) { w.material.opacity = 0; return; } u.t += dt / 1.15; const k = clamp(u.t); w.position.x += u.x * dt; w.position.y += u.y * dt; w.scale.setScalar(u.s * (.7 + k * 1.3)); w.material.opacity = Math.sin(k * Math.PI) * .5; });
         if (back) { const p = clamp(dist / goal); back.position.set(1.2, 32 - 7 * p, lerp(-172, -46, ease(p))); }
-        if (state === "play" && dist > next) { wave(); next = dist + Math.max(9.5, 14.5 - row * .25); }
+        if (state === "play" && dist > next && dist < goal - 76) { wave(); next = dist + Math.max(9.5, 14.5 - row * .25); }
         for (let i = things.length - 1; i >= 0; i--) {
             const k = things[i]; k.o.position.z += step + (k.rush || 0) * dt; if (k.spin) { k.o.rotation.y += dt * 2.6; k.o.position.y = k.y + Math.sin(t * 4 + i) * .06; } if (k.o.tick) k.o.tick(dt); if (k.fig) { k.o.position.y = Math.abs(Math.sin(t * 6)) * .06; k.fig.parts.armR.rotation.z = 1.9 + Math.sin(t * 9) * .4; if (!k.said && k.o.position.z > -17 && k.o.position.z < -9 && t > chat) { k.said = true; chat = t + 1.9; E.pop(pick(PITCH), k.o.position.clone().setY(2.2), "agent"); } }
             const z = k.o.position.z;
             if (!k.gone && z > -.65 && z < .6 && Math.abs(k.o.position.x - x) < .62) {
                 if (!k.hit) { k.gone = true; k.o.visible = false; growBeard(park ? -.045 : -.03); if (!park) tally.shawarmas++; if (!treats++) E.pop(park ? "Beard oil" : "Shawarma", k.o.position, "good"); E.sparkle(s, k.o.position); const up = 2 ** (Math.min(streak++, 7) / 12); tone(660 * up, .12, { v: .2 }); tone(990 * up, .2, { v: .2, at: .07 }); sam.head.kick(0, 1.2); }
+                else if (k.hit === "shisha") { k.gone = true; puff(k.o); }
                 else if (safe <= 0) {
-                    k.gone = true; safe = 1.5; streak = 0; tally.hits++; growBeard(.13); fx.shake = .14; E.buzzPhone(80); sam.head.kick(pick([-8, 8]), 1.4); tone(150, .25, { type: "square", to: 60, v: .3 }); hiss(.2, { f: 500, v: .4 }); E.pop(OUCH[k.hit], sam.head.mesh, "bad"); if (k.hit === "shisha") { fx.woozy = 1; hiss(1.2, { f: 500, to: 1600, v: .25 }); }
+                    k.gone = true; safe = 1.5; streak = 0; tally.hits++; growBeard(.13); fx.shake = .14; E.buzzPhone(80); sam.head.kick(pick([-8, 8]), 1.4); tone(150, .25, { type: "square", to: 60, v: .3 }); hiss(.2, { f: 500, v: .4 }); E.pop(OUCH[k.hit], sam.head.mesh, "bad");
                     const o = k.o; tween(.6, (q) => { o.position.y = Math.sin(q * 3.1) * .8; o.rotation.z = q * 1.4 * (o.position.x > x ? -1 : 1); o.position.x += (o.position.x >= x ? 1 : -1) * .05; });
                 }
             }
             if (z > 6) { s.remove(k.o); E.dispose(k.o); things.splice(i, 1); }
         }
-        folk.forEach((f) => { const z = f.group.position.z, near = state === "play" && z > -11 && z < 3 ? 1 : 0; f.turn += (near - f.turn) * Math.min(1, dt * 5); f.group.rotation.y = lerp(f.group.position.x > 0 ? -.5 : .5, f.group.position.x > 0 ? 2.5 : -2.5, f.turn); f.group.position.x = Math.sign(f.group.position.x) * (2.3 + f.turn * .3); f.head.rotation.x = f.turn * .25; });
+        folk.forEach((f) => {
+            const g = f.group, sd = Math.sign(g.position.x), z = g.position.z, near = state !== "intro" && z > -12 && z < 3.5 ? 1 : 0, p = f.parts; f.turn += (near - f.turn) * Math.min(1, dt * 5); g.rotation.y = lerp(sd > 0 ? -.5 : .5, -sd * Math.atan2(2.3, Math.max(.6, -z)), f.turn); g.position.x = sd * (2.3 + f.turn * .15); f.head.rotation.x = f.turn * .34; f.head.rotation.z = f.pose === 1 ? Math.sin(t * 2.4) * .1 * f.turn : 0;
+            if (f.pose === 0) { p.armL.rotation.x = p.armR.rotation.x = -.75; p.foreL.rotation.x = p.foreR.rotation.x = -1.1; p.armL.rotation.z = .3; p.armR.rotation.z = -.3; } else if (f.pose === 2) { p.armR.rotation.x = -1.5 - .1 * Math.sin(t * 3); p.armR.rotation.z = -.42; p.foreR.rotation.x = -1.25; } // arms folded, or stroking the better beard
+            if (near && state === "play" && !f.said && z > -10 && z < -4 && t > tut) { f.said = true; tut = t + 2.6; E.pop(TUT[tuts++ % TUT.length], g.position.clone().setY(2.9)); } if (z < -30) f.said = false;
+        });
         x += (lane * LANE - x) * Math.min(1, dt * 11); sam.root.position.x = x; sam.lean.rotation.z = (x - lane * LANE) * .35; sam.root.visible = true; sam.head.mesh.visible = !(safe > 0 && Math.sin(t * 34) > .72);
         if (speed > .6 || walking) { const q = sam.fig.run(dt, 6 + Math.max(speed, 2.5) * 1.05); sam.head.tilt = q * .05; sam.head.spring.y += Math.abs(q) * .0016; } else sam.fig.stand();
         cam.position.x = x * .58; cam.rotation.z = -(x - lane * LANE) * .015; sam.update(dt, cam);
@@ -209,20 +234,14 @@ export async function run(kind, ready) {
         if (state === "play" && dist > goal) { state = "arrive"; arrive(); }
     }, { bloom: park ? .38 : .42, exposure: 1.02, vignette: park ? .5 : .6 });
     async function arrive() {
-        hint(""); E.trip(null); things.forEach((k) => { if (k.o.position.z < -14) { k.o.visible = false; k.gone = true; } });
+        hint(""); E.trip(null);
         if (park) { [392, 523, 659].forEach((f, i) => tone(f, .3, { type: "triangle", v: .16, at: i * .09 })); await wait(1.1); done(true); return; }
-        tickers.forEach((k) => { if (k.puffs && k.position.z < -10) k.visible = false; }); const shop = new T.Group(), front = new T.Mesh(new T.PlaneGeometry(5.6, 3.55), new T.MeshBasicMaterial({ map: tex("barber.jpg"), color: "#d8d0c6" })); front.position.set(0, 2.1, -.4); shop.add(front);
-        shop.add(mesh(new T.BoxGeometry(8.6, 9, .3), std({ color: "#101218", roughness: .4 }), 0, 4.5, -.7, false)); shop.add(mesh(E.box(6.2, 1.15, .3, .05), std({ color: "#15161c", roughness: .3 }), 0, 4.45, -.15, false));
-        const n = P.neon("حلاق", "TOP QUALITY BARBERS", "#ffb000", 768, 260, 1.12); n.scale.set(5, 5, 1); n.position.set(0, 4.5, .05); shop.add(n);
-        for (const d of [-1, 1]) { const pole = P.barberPole(1.9); pole.position.set(d * 2.15, 1.0, 0); tickers.push(pole); shop.add(pole); }
-        const b = E.makeBarber(); b.group.scale.setScalar(1.55); b.group.position.set(.95, 0, .5); b.parts.armR.rotation.z = 2.5; shop.add(b.group); const l = new T.PointLight("#ffd9a0", 30, 9, 1.6); l.position.set(0, 3, 2.4); shop.add(l);
-        s.add(shop); tickers.push({ tick() { b.parts.armR.rotation.z = 2.4 + Math.sin(performance.now() / 110) * .35; } }); lane = 0;
-        decor.forEach((d) => { d.span = 0; }); await tween(3, (k) => { shop.position.z = lerp(-62, -4.6, 1 - (1 - k) ** 2); if (k > .8) state = "stop"; }, (k) => k);
+        lane = 0; while (state === "arrive") await wait(.03);
         // he walks up to the door, which also leaves the sign clear of the speech bubble
         walking = true; await tween(.9, (k) => { sam.root.position.z = -3 * k; lane = -.24 * k; }); walking = false; $("line").classList.remove("high");
         line("Barber", "Sammer! Habibi! What happened to your face?", 0); await E.button("Go in"); done(true);
     }
-    debug.skip = () => { state = "end"; done(true); }; debug.near = () => { dist = goal - 12; }; debug.sam = sam; debug.things = things; debug.lane = () => lane;
+    debug.skip = () => { state = "end"; done(true); }; debug.near = () => { things.forEach((k) => { k.gone = true; k.o.visible = false; }); dist = goal - 12; }; debug.lose = () => E.setBeard(1); debug.sam = sam; debug.things = things; debug.dist = () => [dist, speed, state]; debug.lane = () => lane;
     await ready(); line("Sammer", park ? "Estate agents. Don't make eye contact." : "Nobody will even look at me. Straight to the barbers.", 2.4); hint("Swipe", "swipe"); state = "play"; setTimeout(() => state === "play" && hint(""), 4200);
     const r = await fin; $("line").classList.remove("high"); offs.forEach((f) => f()); if (tune) tune.stop(); return [r, s];
 }
@@ -230,13 +249,14 @@ export async function run(kind, ready) {
 // ---------- 3. the tube ----------
 const BOARDS = {
     wembley: [
-        { line: "metropolitan", to: "Uxbridge", bad: ["Uxbridge.", "Wrong way. That's basically Buckinghamshire."] }, { line: "jubilee", to: "Stanmore", bad: ["Stanmore.", "End of the line, wrong end of London."] }, { line: "metropolitan", to: "Amersham", bad: ["Amersham.", "Zone 9. There are cows."] },
+        { line: "metropolitan", to: "Uxbridge", bad: ["Uxbridge.", "Wrong train. This one goes west to Uxbridge, away from Baker Street."] }, { line: "jubilee", to: "Stanmore", bad: ["Stanmore.", "Wrong train. This one goes north to Stanmore, away from Baker Street."] }, { line: "metropolitan", to: "Amersham", bad: ["Amersham.", "Wrong train. This one goes north-west to Amersham, away from Baker Street."] },
         { line: "metropolitan", to: "Aldgate", ok: ["Wembley Park", "Finchley Road", "Baker Street"], secs: 10.5 },
         { line: "jubilee", to: "Stratford", ok: ["Wembley Park", "Neasden", "Dollis Hill", "Willesden Green", "Kilburn", "West Hampstead", "Finchley Road", "Swiss Cottage", "St John's Wood", "Baker Street"], secs: 16 }
     ],
     baker: [
-        { line: "hammersmith", to: "Barking", bad: ["Barking.", "Correct line, wrong direction."] }, { line: "circle", to: "Aldgate", bad: ["Aldgate.", "You went round the long way. All of it."] }, { line: "metropolitan", to: "Watford", bad: ["Watford.", "You have now passed your own house."] },
-        { line: "hammersmith", to: "Hammersmith", ok: ["Baker Street", "Edgware Road"], secs: 6 }, { line: "circle", to: "Hammersmith", ok: ["Baker Street", "Edgware Road"], secs: 6 }
+        { line: "hammersmith", to: "Barking", bad: ["Barking.", "Wrong train. This one goes east to Barking, away from Edgware Road."] }, { line: "circle", to: "Aldgate", bad: ["Aldgate.", "Wrong train. This one goes east to Aldgate, away from Edgware Road."] }, { line: "metropolitan", to: "Watford", bad: ["Watford.", "Wrong train. This one goes north-west to Watford, away from Edgware Road."] },
+        { line: "hammersmith", to: "Hammersmith", ok: ["Baker Street", "Edgware Road"], secs: 6 }, { line: "circle", to: "Hammersmith", ok: ["Baker Street", "Edgware Road"], secs: 6 },
+        { line: "bakerloo", to: "Queen's Park", ok: ["Baker Street", "Marylebone", "Edgware Road"], secs: 8 }
     ]
 };
 export async function platform(where, ready) {
@@ -260,17 +280,22 @@ export async function platform(where, ready) {
     }
     const sun = new T.DirectionalLight("#ffe3bd", 1.4); sun.position.set(3, 6, 4); s.add(sun);
     const sam = E.makeSammer(s, .82, 1.45); sam.root.position.set(-.34, 0, -.95); sam.head.light(baker ? "#bcab97" : "#b7b7c4", baker ? "#8f775a" : "#8a7a6c", [.4, .7, .6], baker ? "#ffd9a0" : "#ffbf96", [.8, .4]);
-    const all = BOARDS[where], bad = all.filter((t) => t.bad).sort(() => Math.random() - .5), good = all.filter((t) => t.ok).sort(() => Math.random() - .5), order = [bad[0], good[0], bad[1], good[1], bad[2]];
+    const all = BOARDS[where], bad = all.filter((t) => t.bad).sort(() => Math.random() - .5), good = all.filter((t) => t.ok).sort(() => Math.random() - .5), order = bad.flatMap((b, k) => good[k] ? [b, good[k]] : [b]);
     if (Math.random() < .35) [order[0], order[1]] = [order[1], order[0]];
     if (tally.fat > 0) sam.fat(tally.fat); const board = $("board"), roll = rumble(); let tr = null, i = 0, waiting = true, boarding = false;
-    const draw = () => { board.innerHTML = ""; for (let k = 0; k < 3; k++) { const o = order[(i + k) % 5], d = document.createElement("div"); d.innerHTML = `<span>${k + 1}<i style="--c:${P.LINES[o.line].colour}"></i></span><span>${k ? k * 3 + " min" : "Due"}</span>`; d.firstChild.append(o.to); board.append(d); } };
+    const draw = () => { board.innerHTML = ""; for (let k = 0; k < 3; k++) { const o = order[(i + k) % order.length], d = document.createElement("div"); d.innerHTML = `<span>${k + 1}<i style="--c:${P.LINES[o.line].colour}"></i></span><span>${k ? k * 3 + " min" : "Due"}</span>`; d.firstChild.append(o.to); board.append(d); } };
     E.show(s, cam, (dt, t) => { if (waiting) growBeard(dt * .004); track(); if (tally.fat > 0) { tally.fat = Math.max(0, tally.fat - dt * .045); sam.fat(tally.fat); } if (boarding) sam.fig.run(dt, 15); else sam.fig.stand(); sam.head.tilt = Math.sin(t * 1.4) * .035; sam.update(dt, cam); }, { bloom: .4, vignette: .6 });
     function rumble() { return E.rumble(); }
     await ready(); draw(); board.hidden = false; await wait(.4);
-    if (tally.dodged) { tally.dodged = false; line("Sammer", "Not a crumb. Right, which one is it?", 3.4); } else if (tally.fat > 0) line("Sammer", pick(["I'll walk it off on the platform.", "Nobody saw that. Which one is it?", "Right. Reading the board this time."]), 3.4); else line(baker ? "Tourist" : "Sammer", baker ? "Edgware Road? Northern line! No, wait. That's Edgware." : "Baker Street. Which one goes into town?", 3.4);
+    const goalStop = baker ? "Edgware Road" : "Baker Street"; let read = 0;
+    if (tally.dodged) { const { name, food } = tally.dodged; tally.dodged = null; line("Sammer", `${name} tried to make me fat, but I batted his ${food} away. Now I need the train to ${goalStop}.`, 6.5); read = 1.6; }
+    else if (tally.fat > 0) line("Sammer", pick(["I'll walk it off on the platform.", "Nobody saw that. Which one is it?", "Right. Reading the board this time."]), 3.4);
+    else if (baker) { line("Khalid", "Edgware Road? Me too, habibi! Shawarma, shisha, every Arab in London is there tonight. Yalla!", 6); read = 1.4; }
+    else { line("Sammer", "The barbers are on Edgware Road, so I change at Baker Street.", 5); read = 1.4; }
+    await wait(read);
     let result = null;
     while (!result) {
-        const o = order[i % 5]; tr = P.train(o.line, o.to); tr.position.set(EDGE - .12 - tr.W / 2, 0, -120); s.add(tr); draw(); hint("");
+        const o = order[i % order.length]; tr = P.train(o.line, o.to); tr.position.set(EDGE - .12 - tr.W / 2, 0, -120); s.add(tr); draw(); hint("");
         roll.set(.5, 1.5); await tween(2.7, (k) => { tr.position.z = lerp(-120, -6.6, 1 - (1 - k) ** 2.6); roll.set(.18 + k * .55, 1.7 - k * 1.25); fx.shake = Math.max(fx.shake, .012 * k); sam.head.spring.v += (Math.random() - .5) * k * .5; }, (k) => k); roll.set(0);
         hiss(.5, { f: 3000, v: .25 }); for (let b = 0; b < 3; b++) tone(1050, .09, { type: "square", v: .07, at: .2 + b * .16 }); hint(`${P.LINES[o.line].name} to ${o.to}`, P.LINES[o.line].colour); debug.train = o;
         const go = await Promise.race([E.button("Get on", 4.4), wait(4.4).then(() => false)]); E.hideButton(); hint("");
@@ -333,41 +358,69 @@ export async function ride(o, ready) {
 // ---------- 5. the barbers ----------
 export async function chair(ready) {
     const s = new T.Scene(), cam = camera(46, 0, 1.75, 4.9, 0, 1.4, 0); s.background = new T.Color("#120d0a"); s.environment = P.env("studio"); s.environmentIntensity = .42;
-    const bg = new T.Mesh(new T.PlaneGeometry(13.6, 8.6), new T.MeshBasicMaterial({ map: tex("barber.jpg"), color: "#8d7f70" })); bg.position.set(-.6, 2.7, -4.2); s.add(bg);
-    const tile = E.paint(512, 512, (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? "#ece6da" : "#16161a"; g.fillRect(x * 128, y * 128, 128, 128); } E.speckle(g, 512, 512, 3000, ["rgba(120,110,100,.16)"], 3); }, { repeat: [5, 4] });
-    const fl = mesh(new T.PlaneGeometry(13, 9), std({ map: tile, roughness: .3, color: "#b9b2a8" }), 0, 0, 0, false); fl.rotation.x = -Math.PI / 2; s.add(fl);
+    const bg = new T.Mesh(new T.PlaneGeometry(13.6, 8.6), new T.MeshBasicMaterial({ map: tex("barber.jpg"), color: "#8d7f70" })); bg.position.set(-.6, 3.4, -9.2); bg.scale.setScalar(1.55); s.add(bg);
+    const tile = E.paint(512, 512, (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? "#ece6da" : "#16161a"; g.fillRect(x * 128, y * 128, 128, 128); } E.speckle(g, 512, 512, 3000, ["rgba(120,110,100,.16)"], 3); }, { repeat: [8, 8] });
+    const fl = mesh(new T.PlaneGeometry(20.8, 18), std({ map: tile, roughness: .3, color: "#b9b2a8" }), 0, 0, -1.5, false); fl.rotation.x = -Math.PI / 2; s.add(fl);
     s.add(new T.HemisphereLight("#ffe9cb", "#3b2b22", .85)); const k1 = new T.SpotLight("#fff0d6", 34, 14, .6, .6, 1.7); k1.position.set(1.6, 5.4, 4); k1.target.position.set(0, .8, 0); k1.castShadow = true; k1.shadow.mapSize.set(1024, 1024); k1.shadow.bias = -.001; s.add(k1, k1.target);
-    const n = P.neon("حلاق", "SHARP OR NOTHING", "#ff2d55", 768, 300, 1.4); n.scale.set(2.5, 2.5, 1); n.position.set(0, 3.3, -3.6); s.add(n); const bulbs = []; for (let i = 0; i < 9; i++) for (const d of [-1, 1]) { const b = glow("#ffd79a", .5, .8); b.position.set(d * 1.62, .8 + i * .3, -3.5); s.add(b); bulbs.push(b); }
+    const n = P.neon("حلاق", "SHARP OR NOTHING", "#ff2d55", 768, 300, 1.4); n.scale.set(2.5, 2.5, 1); n.position.set(0, 3.5, -3.6); s.add(n);
     const pole = P.barberPole(1.3); pole.position.set(1.55, 1.7, -2.6); s.add(pole);
     const seat = P.raceChair(); seat.position.set(.38, 0, -.15); seat.rotation.y = -.3; s.add(seat);
     const bar = E.makeBarber(); bar.group.scale.setScalar(1.75); bar.group.position.set(-.55, 0, -1.05); bar.group.rotation.y = .25; s.add(bar.group);
     const sam = E.makeSammer(s, .72, 1.6); sam.root.position.set(-.72, 0, .55); sam.head.light("#c9b4a0", "#92785c", [.5, .8, .6], "#a8434f", [-.7, .5]); $("line").classList.add("high");
+    const wet = new T.MeshPhysicalMaterial({ color: "#d8f1ff", roughness: .05, clearcoat: 1 }), bead = mesh(new T.SphereGeometry(.017, 14, 12), wet, 0, 0, 0, false); bead.scale.y = 1.5; bead.visible = false; bar.head.add(bead); let shifty = -1, glance = 0, reach = 0; // for the one awkward question
+    // Everyone else is a grown man in a grown man's chair, in a section that says so. The other sign is not supposed to be up today.
+    const grown = P.adultSection(); grown.position.set(-.45, .3, -7.6); s.add(grown); const lamp = new T.PointLight("#ffe6c4", 16, 5.2, 1.4); lamp.position.set(-.4, 3.7, -5.4); s.add(lamp);
+    const kids = P.section(true); kids.scale.setScalar(1.05); kids.position.set(.42, 2.2, -.5); s.add(kids);
     let lift = 0, shown = 0, seated = false, taps = 0, wake; const start = sam.root.position.clone(), top = new T.Vector3(-.35, 1.0, .05), end = new T.Vector3();
     E.show(s, cam, (dt, t) => {
-        shown += (lift - shown) * Math.min(1, dt * 9); pole.tick(dt); bulbs.forEach((b, i) => { b.scale.setScalar(.48 + Math.sin(t * 3 + i) * .02); });
-        if (!seated) { sam.root.position.lerpVectors(start, top, shown); const w = Math.sin(t * 17) * .5 * shown; sam.fig.parts.legL.rotation.x = w; sam.fig.parts.legR.rotation.x = -w; sam.fig.parts.armL.rotation.z = -.16 - shown * .8; sam.fig.parts.armR.rotation.z = .16 + shown * .8; sam.shadow.position.y = .015 - sam.root.position.y / .72; bar.parts.armL.rotation.x = bar.parts.armR.rotation.x = -.9 - shown * .95; bar.parts.armL.rotation.z = .1; bar.parts.armR.rotation.z = -.1; }
+        shown += (lift - shown) * Math.min(1, dt * 9); pole.tick(dt); grown.tick(t);
+        if (!seated) { sam.root.position.lerpVectors(start, top, shown); const w = Math.sin(t * 17) * .5 * shown; sam.fig.parts.legL.rotation.x = w; sam.fig.parts.legR.rotation.x = -w; sam.fig.parts.armL.rotation.z = -.16 - shown * .8; sam.fig.parts.armR.rotation.z = .16 + shown * .8; sam.shadow.position.y = .015 - sam.root.position.y / .72; bar.parts.armL.rotation.x = bar.parts.armR.rotation.x = -.9 - shown * .95; bar.parts.armR.rotation.x -= reach * 1.8; bar.parts.armL.rotation.z = .1; bar.parts.armR.rotation.z = -.1; }
         else { seat.car.position.y = .5 + Math.sin(t * 38) * .004; seat.wheel.rotation.z = Math.sin(t * 4) * .5; }
-        bar.head.rotation.z = Math.sin(t * 2) * .06; sam.update(dt, cam);
+        bar.head.rotation.z = Math.sin(t * 2) * .06;
+        if (shifty >= 0) { // a long look sideways at Sammer, a quick one the other way, and back. Anywhere but straight ahead.
+            shifty += dt; const u = shifty % 3.4, to = u < 1.5 ? 1 : u < 2.3 ? -1 : 1; glance += (to - glance) * Math.min(1, dt * 14); const blink = shifty % 2.9 > 2.78; bar.sly(glance, blink ? -.3 : .6);
+            bar.head.rotation.set(-.14, -.2 + glance * .05, .05); const w = clamp((shifty - 1.2) / 3.6), bx = -.12 - w * .06, by = .17 - w * .17; bead.visible = shifty > 1.2 && w < 1; bead.position.set(bx, by, .2375 * Math.sqrt(1 - (bx / .2325) ** 2 - (by / .275) ** 2) + .004);
+        }
+        sam.update(dt, cam);
     }, { bloom: .26, vignette: .7 });
-    debug.sam = sam; await ready(); await wait(.5); line("Barber", "You can't reach the chair? Come, I lift you.", 0); hint("Tap, tap, tap", "tap");
+    debug.sam = sam; await ready(); await wait(1.3);
+    // He clocks who has walked in, and the children's sign comes down before anybody mentions it.
+    const hung = kids.position.clone(), hid = new T.Vector3(-.5, 1.05, -1.62); tween(.22, (k) => { reach = k; }); await wait(.2); kids.cords.visible = false; tone(1300, .09, { type: "square", v: .06 }); hiss(.4, { f: 2600, to: 700, v: .26 });
+    await tween(.55, (k) => { kids.position.lerpVectors(hung, hid, k); kids.position.y += Math.sin(k * Math.PI) * .22; kids.rotation.z = -k * 1.5; kids.scale.setScalar(1.05 - k * .35); }); kids.visible = false; tone(120, .12, { type: "triangle", v: .3 }); tween(.35, (k) => { reach = 1 - k; }); await wait(.75); line("Barber", "You can't reach the chair? Come, I lift you.", 0); hint("Tap, tap, tap", "tap");
     const off = E.onTap(() => { if (taps >= 4) return; taps++; lift = taps / 4; sam.head.kick(pick([-3, 3]), .9); tone(200 + taps * 70, .16, { type: "triangle", to: 330 + taps * 90, v: .25 }); if (taps === 4) wake(); });
     await new Promise((r) => { wake = r; }); off(); hint(""); E.hushLine(); await wait(.35);
     shout("OPA!", "#ffd75e"); E.say("Opa!", { pitch: .7, rate: .85 }); [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, { type: "triangle", v: .2, at: i * .07 })); E.buzzPhone([40, 40, 90]);
     seated = true; seat.updateMatrixWorld(true); end.set(0, .5, -.18); seat.localToWorld(end); const a = sam.root.position.clone(); sam.fig.sit(); sam.shadow.visible = false;
     await tween(.95, (k) => { sam.root.position.lerpVectors(a, end, k); sam.root.position.y += Math.sin(k * Math.PI) * .75; sam.root.rotation.set(0, -.3 * k, Math.sin(k * Math.PI) * -.5); sam.head.tilt = Math.sin(k * Math.PI) * -.4; });
     sam.head.kick(4, -1.6); fx.shake = .08; tone(70, .9, { type: "sawtooth", to: 210, v: .3 }); tone(110, .7, { type: "sawtooth", to: 330, v: .18, at: .12 }); tween(.6, (k) => { bar.parts.armL.rotation.x = bar.parts.armR.rotation.x = lerp(-1.85, -.5, k); });
-    line("Barber", "Race car for the big man.", 2.2); await wait(2.3); line("Sammer", "It's the only one that goes low enough. Brum.", 0); await E.button("Start the shape up"); E.hushLine(); $("line").classList.remove("high"); return [true, s];
+    line("Barber", "Race car seat for the big man.", 2.2); await wait(2.45); $("line").classList.remove("high"); line("Sammer", "You do this to all us guys, right?", 0); await wait(1.9);
+    // Drift over to the barber, who has never been asked that before. The question hangs there with him.
+    const face = bar.head.getWorldPosition(new T.Vector3()), look = new T.Vector3(0, 1.4, 0), aim = new T.Vector3();
+    const move = async (secs, to, at, fov, blur = 0) => { const p = cam.position.clone(), l = look.clone(), f = cam.fov; await tween(secs, (k) => { cam.position.lerpVectors(p, to, k); cam.lookAt(aim.lerpVectors(l, at, k)); cam.fov = lerp(f, fov, k); cam.updateProjectionMatrix(); fx.zoom = Math.sin(k * Math.PI) * blur; }); look.copy(at); };
+    // from a little above, so the grown-ups are in plain view over his head
+    const back = 4.4, cx = face.x - .1, low = cam.aspect > .56 && cam.aspect < 1 ? .22 : 0; kids.visible = true; kids.cords.visible = false; kids.scale.setScalar(.66); kids.rotation.set(0, .12, .16); kids.position.set(-1.12, 1.0, -1.35);
+    tone(98, 4.2, { type: "triangle", v: .2, to: 88 }); wait(.75).then(() => { shifty = 0; hiss(.12, { f: 2200, v: .16 }); }); tween(1.6, (k) => { kids.position.y = lerp(1.0, 1.5, k); });
+    tween(1.1, (k) => { n.material.opacity = 1 - k; }); await move(1.8, new T.Vector3(cx, 3.3, face.z + back), new T.Vector3(cx, 2.22 - low, face.z), 40);
+    let close = true; tween(7, (k) => { if (!close) return; cam.position.z = face.z + back * lerp(1, .93, k); }, (k) => k); await wait(.55); E.holdLine(); line("Barber", "Yeah…", 0);
+    // and while he says it, the sign goes quietly down behind him
+    wait(.5).then(() => { hiss(.5, { f: 1400, to: 500, v: .1 }); return tween(1.1, (k) => { kids.position.y = lerp(1.5, .2, k); kids.rotation.z = .16 + k * .5; }); }).then(() => { kids.visible = false; }); wait(low ? 1.9 : 3.4).then(() => E.dropHeld());
+    await wait(2.1); await E.button("Start the shape up"); E.hushLine();
+    // Out from the barber to the whole shop, all smiles again, then in on Sammer until he fills the frame just as the clippers find him
+    close = false; shifty = -1; bead.visible = kids.visible = false; bar.sly(null); tween(.8, (k) => { n.material.opacity = k; }); bar.head.rotation.set(0, 0, 0);
+    hiss(.7, { f: 1800, to: 400, v: .2 }); await move(.85, new T.Vector3(.05, 1.72, 4.7), new T.Vector3(.05, 1.4, 0), 46, .12); sam.head.kick(3, .5); await wait(.4);
+    const tall = sam.head.mesh.userData.tall / 1.02, him = sam.head.mesh.position, x = him.x + .02 * tall, y = him.y + .343 * tall, was = beard.stage; const clip = E.buzz(); clip.set(.05); hiss(1, { f: 400, to: 2600, v: .2 }); tween(1, (k) => { beard.stage = Math.max(was, lerp(was, 10, k)); });
+    await move(1.15, new T.Vector3(x, y, him.z + 2.066 * tall), new T.Vector3(x, y, him.z), 40, .1); clip.stop(); fx.zoom = 0; fx.flash = .35; return [true, s];
 }
 
 export async function shave(ready) {
     const s = new T.Scene(), cam = camera(40, 0, 0, 5, 0, 0, 0); s.environment = P.env("studio"); s.environmentIntensity = .5;
-    const soft = E.paint(256, 162, (g, w, h) => { g.filter = "blur(5px)"; g.drawImage(tex("barber.jpg").image, -8, -8, w + 16, h + 16); }); const bg = new T.Mesh(new T.PlaneGeometry(14, 8.8), new T.MeshBasicMaterial({ map: soft, color: "#b8a693" })); bg.position.set(0, .3, -4); s.add(bg);
+    const soft = E.paint(44, 28, (g, w, h) => { g.imageSmoothingQuality = "high"; g.drawImage(tex("barber.jpg").image, 0, 0, w, h); }); /* tiny and stretched is a blur, and Safari has no canvas filter */ const bg = new T.Mesh(new T.PlaneGeometry(14, 8.8), new T.MeshBasicMaterial({ map: soft, color: "#b8a693" })); bg.position.set(0, .3, -4); s.add(bg);
     for (let i = 0; i < 16; i++) { const b = glow(i % 4 ? "#ffcf8a" : "#ff5570", rand(.5, 1.1), .55); b.position.set(rand(-3.4, 3.4), rand(-.4, 3.2), -3.5); s.add(b); }
     s.add(new T.HemisphereLight("#fff1dc", "#5b4636", .8)); const key = new T.DirectionalLight("#fff", 1.1); key.position.set(2, 4, 5); s.add(key);
     const HH = 2.42, HWW = HH * 720 / 892, HY = .26, head = E.makeHead(HH); head.auto = false; head.mesh.geometry.dispose(); head.mesh.geometry = new T.PlaneGeometry(HWW, HH); head.mesh.position.set(0, HY, 0); s.add(head.mesh); head.light("#dcd2c8", "#5c5248", [.4, .5, .8], "#5a3a34", [-.7, .4]); head.u.useMask.value = 1;
     // cape
     const cape = mesh(new T.SphereGeometry(1.5, 48, 24, 0, Math.PI * 2, 0, 1.4), new T.MeshPhysicalMaterial({ color: "#17181f", roughness: .7, clearcoat: 0, envMapIntensity: .35 }), -.02, -2.42, -.55, false); cape.scale.set(.86, 1, .5); s.add(cape); const cuff = mesh(new T.TorusGeometry(.46, .055, 14, 48), vinyl("#a5a39e", { roughness: .8, clearcoat: 0, envMapIntensity: .5 }), -.03, -.985, -.35, false); cuff.rotation.x = 1.42; s.add(cuff);
-    const MW = 288, MH = 357, mc = document.createElement("canvas"); mc.width = MW; mc.height = MH; const mg = mc.getContext("2d"), mt = new T.CanvasTexture(mc); mt.generateMipmaps = false; mt.minFilter = 1006; head.u.tM.value = mt;
+    const MW = 288, MH = 357, mc = document.createElement("canvas"); mc.width = MW; mc.height = MH; const mg = E.pen(mc), mt = new T.CanvasTexture(mc); mt.generateMipmaps = false; mt.minFilter = 1006; head.u.tM.value = mt;
     const GW = 48, GH = 60; let grid = new Uint8Array(GW * GH), need = 0, got = 0;
     const px = (i) => { const c = document.createElement("canvas"); c.width = GW; c.height = GH; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(E.headImg[i], 0, 0, GW, GH); return g.getImageData(0, 0, GW, GH).data; };
     function setPass(a, b) {
@@ -384,7 +437,7 @@ export async function shave(ready) {
     const tools = { clip: P.clippers(), razor: P.razor() }; for (const k in tools) { tools[k].visible = false; tools[k].traverse((o) => { o.renderOrder = 9; }); s.add(tools[k]); } let tool = null, buzzing = E.drone(() => []);
     // the line itself, measured off the finished photo
     const pts = new T.CatmullRomCurve3([[.303, .5], [.318, .56], [.345, .615], [.4, .665], [.462, .7], [.52, .722], [.531, .67], [.553, .632], [.61, .61], [.665, .598], [.71, .604], [.76, .612], [.79, .645]].map(([u, v]) => new T.Vector3((u - .5) * HWW, (.5 - v) * HH + HY, .06))).getSpacedPoints(120);
-    const lc = document.createElement("canvas"); lc.width = 720; lc.height = 892; const lg = lc.getContext("2d"), lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; const guide = new T.Mesh(new T.PlaneGeometry(HWW, HH), new T.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false })); guide.position.set(0, HY, .02); guide.renderOrder = 7; guide.visible = false; s.add(guide);
+    const lc = document.createElement("canvas"); lc.width = 720; lc.height = 892; const lg = E.pen(lc), lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; const guide = new T.Mesh(new T.PlaneGeometry(HWW, HH), new T.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false })); guide.position.set(0, HY, .02); guide.renderOrder = 7; guide.visible = false; s.add(guide);
     const bead = glow("#ffb000", .34, 2); bead.renderOrder = 8; bead.visible = false; s.add(bead); let prog = 0;
     const PX = (p) => [(p.x / HWW + .5) * 720, (.5 - (p.y - HY) / HH) * 892];
     const drawLine = () => { lg.clearRect(0, 0, 720, 892); lg.lineCap = "round"; const seg = (a, b, c, w, dash) => { lg.strokeStyle = c; lg.lineWidth = w; lg.setLineDash(dash || []); lg.beginPath(); for (let i = a; i <= b; i++) { const [x, y] = PX(pts[i]); if (i === a) lg.moveTo(x, y); else lg.lineTo(x, y); } lg.stroke(); }; if (prog < 120) { seg(prog, 120, "rgba(0,0,0,.4)", 9); seg(prog, 120, "#ffc400", 5, [4, 13]); } if (prog > 0) seg(0, prog, "rgba(255,255,255,.95)", 4); lt.needsUpdate = true; };
@@ -419,7 +472,7 @@ export async function shave(ready) {
     debug.shave = { pts, toUV, state: () => ({ mode, need, got, prog }), fill: () => { if (mode === "clip") { for (let y = .5; y < 1; y += .05) for (let x = .05; x < 1; x += .06) brush(x, y, .1); } } };
     const wipe = async () => { tone(780, .1, { v: .2 }); tone(1170, .22, { v: .2, at: .08 }); await tween(.45, (k) => { mg.fillStyle = `rgba(255,255,255,${k * .5})`; mg.fillRect(0, 0, MW, MH); mt.needsUpdate = true; }); mg.fillStyle = "#fff"; mg.fillRect(0, 0, MW, MH); mt.needsUpdate = true; };
     const pass = async (a, b, who, words, tip) => { from = a; to = b; setPass(a, b); line("Barber", words, 3); hint(tip, "rub"); idle = 0; tool = tools.clip; tool.visible = true; tool.position.set(1.4, -1.6, .5); mode = "clip"; await new Promise((r) => { wake = r; }); await wipe(); beard.stage = b; };
-    const first = 10; if (beard.stage < 9.5) beard.stage = 10; setPass(first, 6); await ready(); buzzing.stop(); buzzing = E.buzz(); await wait(.3);
+    const first = 10; beard.low = .7; if (beard.stage < 9.5) beard.stage = 10; /* the whole gauge counts here */ setPass(first, 6); await ready(); buzzing.stop(); buzzing = E.buzz(); await wait(.3);
     await pass(first, 6, "", "Something is living in here. We start with the big clippers.", "Rub the beard to clear it"); shout("Better!", "#fff"); await wait(.5);
     await pass(6, 3, "", "Now the shape. Tidy, tidy.", "Clean up the edges"); shout("Nice!", "#fff"); await wait(.4);
     tools.clip.visible = false; buzzing.set(0); tool = tools.razor; tool.visible = true; tool.position.set(1.4, -1.6, .5); setPass(3, 0); drawLine(); guide.visible = bead.visible = true; line("Barber", "Now, the line. Nobody breathe.", 2.8); hint("Trace the gold line, slowly"); mode = "line"; await new Promise((r) => { wake = r; });
@@ -439,20 +492,28 @@ export async function party(ready, more = []) {
     const s = new T.Scene(), cam = camera(50, 0, 1.75, 7, 0, 1.35, 0); s.background = new T.Color("#0a0a1c"); s.fog = new T.Fog("#1a1430", 16, 50); s.environment = P.env("night", NIGHT); s.environmentIntensity = .95; s.add(new T.HemisphereLight("#ffe9d2", "#5a3024", 1.5));
     const key = new T.SpotLight("#fff0d2", 90, 16, .7, .6, 1.6); key.position.set(1.5, 7, 5.5); key.target.position.set(0, .8, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.001; s.add(key, key.target);
     const tm = P.tarmac(); tm.wrapS = tm.wrapT = T.RepeatWrapping; tm.repeat.set(5, 5); const fl = mesh(new T.PlaneGeometry(26, 26), std({ map: tm, roughness: .2, transparent: true, opacity: .66 }), 0, 0, 0, false); fl.rotation.x = -Math.PI / 2; s.add(fl);
-    for (const [img, x, z, ry, w, h] of [["party.jpg", .1, -5.2, 0, 7.6, 5.5], ["ernight.jpg", -5.2, -1.8, 1.15, 7, 5.4], ["spits.jpg", 4.6, -2.6, -1.0, 4, 5.2]]) for (const f of [1, -1]) { const m = new T.MeshBasicMaterial({ map: tex(img), side: T.DoubleSide, fog: false }); m.color.setScalar(f > 0 ? 1.15 : .7); const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(x, f * h / 2, z); q.rotation.y = ry; q.scale.y = f; s.add(q); }
-    const wall = P.bricks("#5b2c28", "#6d352d", "#241716"); wall.wrapS = wall.wrapT = T.RepeatWrapping; wall.repeat.set(5, 3); s.add(mesh(new T.PlaneGeometry(16, 9), std({ map: wall, roughness: .9 }), 0, 9.3, -5.3, false));
-    for (const [a, b, c, x, y] of [["حلاق", "BARBER", "#ff2d8a", -1.5, 6.5], ["شيشة", "SHISHA", "#2de2ff", 1.5, 6.5]]) { const n = P.neon(a, b, c); n.scale.multiplyScalar(1.25); n.position.set(x, y, -5.1); s.add(n); }
+    const real = new T.Group(), magic = new T.Group(); s.add(real, magic); // the street as it is, and as it looks through the lens
+    for (const [img, x, z, ry, w, h] of [["party.jpg", .1, -5.2, 0, 7.6, 5.5], ["ernight.jpg", -5.2, -1.8, 1.15, 7, 5.4], ["spits.jpg", 4.6, -2.6, -1.0, 4, 5.2]]) for (const f of [1, -1]) { const m = new T.MeshBasicMaterial({ map: tex(img), side: T.DoubleSide, fog: false }); m.color.setScalar(f > 0 ? 1.15 : .7); const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(x, f * h / 2, z); q.rotation.y = ry; q.scale.y = f; real.add(q); }
+    const wall = P.bricks("#5b2c28", "#6d352d", "#241716"); wall.wrapS = wall.wrapT = T.RepeatWrapping; wall.repeat.set(5, 3); real.add(mesh(new T.PlaneGeometry(16, 9), std({ map: wall, roughness: .9 }), 0, 9.3, -5.3, false));
+    for (const [a, b, c, x, y] of [["حلاق", "BARBER", "#ff2d8a", -1.5, 6.5], ["شيشة", "SHISHA", "#2de2ff", 1.5, 6.5]]) { const n = P.neon(a, b, c); n.scale.multiplyScalar(1.25); n.position.set(x, y, -5.1); real.add(n); }
+    // Domes, palms, lanterns, a rug and a camel
+    const night = new T.MeshBasicMaterial({ map: P.skyline(), fog: false, side: T.DoubleSide }); for (const d of [-1, 0, 1]) { const sky = new T.Mesh(new T.PlaneGeometry(13.4, 13.4), night); sky.position.set(-1.15 + d * 13.39, 4.5, -7.5); if (d) sky.scale.x = -1; magic.add(sky); } const carpet = P.rug(4.6, 6.4); carpet.position.z = .7; magic.add(carpet);
+    const palms = [[-2.35, -3.4, 5], [2.3, -3.9, 5.6], [-3.9, -1.8, 4.6], [3.9, -1.6, 4.4]].map(([x, z, h]) => { const p = P.palm(h); p.position.set(x, 0, z); magic.add(p); return p; }), wires = [-7.4, 0, 7.4].map((x) => { const g = P.garland(7.4); g.position.set(x, 4.55, -2.2); magic.add(g); return g; });
+    const hello = P.neon("أهلاً وسهلاً", "", "#ffb62e", 768, 260, 1.25); hello.scale.set(3.3, 3.3, 1); hello.position.set(0, 3.55, -3.6); magic.add(hello); const camel = P.camel(); camel.scale.setScalar(1.32); camel.position.set(1.15, 0, -3.1); camel.rotation.y = -.35; magic.add(camel);
     // festoon lights
     const cols = ["#ffcf6b", "#ff5a6e", "#4fd8ff", "#7df0a9"], bulbs = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 13; i++) { const b = glow(cols[(i + r) % 4], .3, 1.6); const u = i / 12 * 2 - 1; b.position.set(u * 3.6, 4.1 + u * u * .8 + r * .12, -3 + r * 1.3); b.userData.i = i + r; bulbs.push(b); s.add(b); }
     const cars = [["#b6f500", -2.7], ["#ff6a00", 2.7]].map(([c, x]) => { const k = P.supercar(c); k.scale.setScalar(1.15); k.position.set(x, 0, -2.6); k.rotation.y = x < 0 ? .5 : -.5; s.add(k); return k; }), pipes = [-1, 1].map((d) => { const h = P.shisha(d < 0 ? "#17b978" : "#c026d3"); h.position.set(d * 1.75, 0, 1.15); s.add(h); return h; });
     const pod = mesh(new T.CylinderGeometry(.62, .7, .3, 48), P.chrome(), 0, .15, .5); s.add(pod); const rim = mesh(new T.TorusGeometry(.64, .025, 10, 60), new T.MeshBasicMaterial({ color: new T.Color("#ffc04a").multiplyScalar(2.6) }), 0, .3, .5, false); rim.rotation.x = Math.PI / 2; s.add(rim);
     beard.stage = beard.shown = 0; const sam = E.makeSammer(s, .82, 1.5); sam.root.position.set(0, .3, .5); sam.head.light("#cfc0b2", "#8c7458", [.4, .6, .7], "#a8743a", [-.8, .4]);
     // the crowd: neighbours, the barber, an estate agent, and one familiar face
-    const spots = [[-1.55, .2], [1.5, .15], [-1.0, -.75], [1.0, -.8], [-.2, -1.25], [-1.85, -1.1], [1.85, -1.15], [.62, -1.7]], crew = spots.map(([x, z], i) => { const f = i === 1 ? E.makeBarber() : i === 5 ? E.makeAgent() : E.makeLocal(i); f.group.scale.setScalar(i === 1 ? 1.45 : 1.4); f.group.position.set(x, 0, z); f.home = [x, z]; f.away = Math.PI + (i % 3 - 1) * .4; f.turn = 0; f.want = 0; f.p = i * .7; s.add(f.group); return f; });
+    const spots = [[-1.55, .2], [1.5, .15], [-1.0, -.75], [1.0, -.8], [-.2, -1.25], [-1.85, -1.1], [1.85, -1.15], [.62, -1.7]], gather = (home, who) => spots.map(([x, z], i) => { const f = who(i); f.group.scale.setScalar(i === 1 ? 1.45 : 1.4); f.group.position.set(x, 0, z); f.home = [x, z]; f.away = Math.PI + (i % 3 - 1) * .4; f.turn = 0; f.want = 0; f.p = i * .7; home.add(f.group); return f; }), locals = gather(real, (i) => i === 1 ? E.makeBarber() : i === 5 ? E.makeAgent() : E.makeLocal(i)), guests = gather(magic, E.makeGuest); let crew = locals;
     const gnome = new T.Mesh(new T.PlaneGeometry(.66, .96), new T.MeshBasicMaterial({ map: tex("gnome.webp"), transparent: true, alphaTest: .35 })); gnome.position.set(-.98, .4, 1.25); s.add(gnome);
     const NC = 420, paper = new T.InstancedMesh(new T.PlaneGeometry(.05, .085), new T.MeshBasicMaterial({ side: T.DoubleSide }), NC), cs = Array.from({ length: NC }, () => ({ x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, r: rand(0, 6) })), cm = new T.Matrix4(), cq = new T.Quaternion(), ce = new T.Euler(), cv = new T.Vector3(), one = new T.Vector3(1, 1, 1); for (let i = 0; i < NC; i++) paper.setColorAt(i, new T.Color(pick(["#ffd24a", "#ff4d5e", "#38e07b", "#4fd8ff", "#ffffff", "#c9b0dc"])).multiplyScalar(1.15)); paper.frustumCulled = false; s.add(paper); let ci = 0;
     const burst = (n, x = 0, y = 1.6) => { for (let i = 0; i < n; i++) Object.assign(cs[ci++ % NC], { x: x + rand(-.3, .3), y, z: rand(.2, .9), vx: rand(-2.3, 2.3), vy: rand(2.4, 5.6), vz: rand(-1.2, 1.6) }); };
-    const glint = E.star(); glint.renderOrder = 9; s.add(glint); const JOY = ["Mashallah!", "Who did your line?", "Respect!", "Look at that fade!", "Habibi!", "Too sharp!", "King!", "What a trim!"];
+    const glint = E.star(); glint.renderOrder = 9; s.add(glint); const JOY = ["Mashallah!", "Who did your line?", "ما شاء الله", "Look at that fade!", "Habibi!", "Too sharp!", "Yalla!", "What a trim!"];
+    // His own private raincloud, for as long as nobody is looking
+    const cloud = new T.Group(), wisps = Array.from({ length: 7 }, (_, i) => { const w = mesh(new T.SphereGeometry([.2, .27, .31, .25, .18, .2, .22][i], 24, 18), vinyl("#a9b3c6", { roughness: .8, clearcoat: 0 }), [-.47, -.25, .03, .3, .5, -.1, .17][i], [-.03, .07, .13, .06, -.02, -.05, -.05][i], [0, 0, -.03, 0, 0, .1, .1][i], false); cloud.add(w); return w; }); s.add(cloud); let gloom = 0;
+    const rain = Array.from({ length: 34 }, () => { const d = new T.Mesh(new T.PlaneGeometry(.014, .13), new T.MeshBasicMaterial({ color: "#cfe6ff", transparent: true, opacity: 0, depthWrite: false })); d.renderOrder = 7; d.userData = { x: rand(-.5, .5), k: Math.random(), z: Math.random() < .5 ? .3 : -.2 }; s.add(d); return d; });
     let mode = "cold", beat = 0, joyT = 0, joyI = 0, hop = 0, toss = 0, cx = 0, close = 0, tune = null; fx.grey = 1; fx.zoom = 0; fx.warm = 0; fx.lens = 9;
     E.show(s, cam, (dt, t) => {
         const hot = mode === "hot"; beat += dt / .54; const b = beat * Math.PI, pump = Math.abs(Math.sin(b));
@@ -466,19 +527,28 @@ export async function party(ready, more = []) {
             bulbs.forEach((g) => g.scale.setScalar(.22 + .2 * Math.max(0, Math.sin(b * 2 + g.userData.i)))); gnome.position.y = .4 + pump * .16; gnome.rotation.z = Math.sin(b) * .16; cars.forEach((c, i) => { c.position.y = Math.max(0, Math.sin(b * 2 + i * 3)) * .09; });
             joyT -= dt; if (joyT < 0) { joyT = 1.15; const f = crew[(joyI * 3 + 1) % crew.length]; E.pop(JOY[joyI++ % JOY.length], f.group.position.clone().setY(2.35)); } if (Math.random() < dt * 14) burst(2, rand(-1.8, 1.8), 4.4);
             cx += (Math.sin(t * .42) * 1.5 - cx) * dt * 2; close += ((Math.sin(t * .55) > .55 ? 1 : 0) - close) * dt * 2.4; cam.position.set(cx * (1 - close * .5), lerp(1.95, 1.75, close), lerp(6.1, 3.5, close) - pump * .1); cam.lookAt(0, lerp(1.4, 1.5, close), 0);
-        } else { sam.fig.stand(); sam.head.tilt = mode === "cold" ? .1 : 0; }
+        } else {
+            // head down, shoulders gone, and it is raining on nobody else
+            const down = mode === "cold" ? gloom : 0; sam.fig.stand(); sam.head.tilt = .04 + down * .2 + Math.sin(t * 1.1) * .02; sam.lean.rotation.x = down * .16; p.armL.rotation.z = -.11 + down * .09; p.armR.rotation.z = .11 - down * .09; p.armL.rotation.x = p.armR.rotation.x = -.2 * down;
+        }
+        cloud.visible = gloom > .01; rain.forEach((d) => { d.visible = gloom > .3; if (!d.visible) return; const u = d.userData; u.k = (u.k + dt * 1.5) % 1; d.position.set(u.x, lerp(cloud.position.y - .12, .32, u.k), .5 + u.z); d.material.opacity = Math.min(1, (gloom - .3) * 1.6) * .85; });
+        if (cloud.visible) { cloud.position.set(Math.sin(t * .9) * .05, 2.78 + (1 - gloom) * .4, .5); cloud.scale.setScalar(.001 + gloom); wisps.forEach((w, i) => { w.scale.setScalar(1 + Math.sin(t * 1.6 + i * 1.7) * .04); }); }
+        if (hot) { camel.position.y = Math.max(0, Math.sin(b * .5)) * .06; camel.neck.rotation.x = Math.sin(b) * .13; camel.head.rotation.z = Math.sin(b * .5) * .16; palms.forEach((q, i) => { q.rotation.z = Math.sin(b * .5 + i) * .035; }); wires.forEach((q, i) => { q.rotation.x = Math.sin(b * .5 + i) * .07; }); }
         if (glint.k > 0) { glint.k = Math.max(0, glint.k - dt * 1.1); } const gk = hot ? Math.max(0, Math.sin(t * 2.1)) ** 6 : glint.k || 0; glint.position.copy(sam.head.mesh.position); glint.position.x += -.14; glint.position.y += .19; glint.position.z += .1; glint.scale.setScalar(.001 + Math.sin(gk * Math.PI * (hot ? .5 : 1)) * .75); glint.material.rotation = t * .4;
         cs.forEach((c, i) => { if (c.y > -1) { c.vy -= 5 * dt; c.vx *= 1 - dt; c.vy = Math.max(c.vy, -1.1); c.x += (c.vx + Math.sin(t * 3 + i) * .3) * dt; c.y += c.vy * dt; c.z += c.vz * dt * .6; c.r += dt * 6; } cm.compose(cv.set(c.x, c.y, c.z), cq.setFromEuler(ce.set(c.r, c.r * .7, i)), one); paper.setMatrixAt(i, cm); }); paper.instanceMatrix.needsUpdate = true;
         pipes.forEach((h) => h.tick(dt)); sam.update(dt, cam);
     }, { bloom: .45, vignette: .5 });
-    debug.sam = sam; await ready(); await wait(1.2); line("Sammer", "All that, and nobody's even looking.", 0); await wait(2.6);
+    debug.sam = sam; await ready(); await wait(.08); magic.visible = false; // drawn once behind the white flash, so there is no hitch when it is needed
+    await wait(1); tween(1.6, (k) => { gloom = k; }); [392, 370, 349.2, 329.6].forEach((f, i) => tone(f, i === 3 ? 1.3 : .42, { type: "triangle", v: .17, at: .1 + i * .44, to: i === 3 ? 311 : undefined })); hiss(4.2, { f: 2600, v: .05, at: .8 }); const far = cam.position.z; tween(4.6, (k) => { cam.position.z = lerp(far, 5.5, k); cam.lookAt(0, 1.42, 0); });
+    await wait(.5); line("Sammer", "All that, and nobody's even looking.", 0); await wait(4.2); E.holdLine();
     line("Barber", "You're looking with the wrong eyes. Here, use mine.", 0); await E.button("Look through the Arab lens"); E.hushLine();
-    // the lens comes up to your eye
+    // the lens comes up to your eye, and through it the street is somewhere else entirely
+    real.visible = false; magic.visible = true; crew = guests; gloom = 0; s.fog.color.set("#4a1f5e"); cars.forEach((c) => c.traverse((o) => { if (o.material && o.material.isMeshPhysicalMaterial && o.material.metalness > .1) { o.material.color.set("#f0b429"); o.material.metalness = .75; } })); cars[1].visible = false; fx.flash = .5;
     fx.grey = 0; fx.warm = 1; fx.lens = .01; tone(330, 1.6, { type: "triangle", v: .2, to: 660 }); [0, 1, 4, 5, 7].forEach((n, i) => tone(293.7 * 2 ** (n / 12), .5, { type: "triangle", v: .15, at: .15 + i * .11 }));
     const p0 = cam.position.z; await tween(1.2, (k) => { fx.lens = lerp(.01, .2, k); cam.position.z = lerp(p0, 4.6, k); cam.lookAt(0, 1.5, 0); }); glint.k = 1; tone(1760, .5, { v: .16 }); tone(2637, .7, { v: .12, at: .08 }); await wait(.55);
     crew[2].want = 1; E.pop("Wait…", crew[2].group.position.clone().setY(2.2)); await wait(.75); crew[3].want = 1; E.pop("Is that a fresh line?", crew[3].group.position.clone().setY(2.35)); await wait(.95);
-    crew.forEach((f) => { f.want = 1; }); hiss(.7, { f: 300, to: 6000, v: .3 }); await tween(.55, (k) => { fx.lens = .2 + k * k * 1.3; fx.zoom = Math.sin(k * Math.PI) * .3; }); fx.lens = 9; fx.zoom = 0; fx.flash = .8; mode = "hot"; shout("RESPECT", "#ffd75e"); E.say("Respect!", { pitch: .7, rate: .85 }); tune = E.music(true); burst(170); E.kickIcon(9); E.buzzPhone([60, 50, 60, 50, 140]);
-    const off = E.onTap(() => { if (toss <= 0) hop = hop > .3 ? hop : 1; burst(34); sam.head.kick(pick([-3, 3]), 1); hiss(.18, { f: 1800, v: .25 }); }); hint("Tap to dance", "tap"); await wait(6.4); hint(""); toss = 3.62; shout("OPA!", "#ffd75e"); E.say("Opa!", { pitch: .7, rate: .85 }); burst(160); await wait(4.6);
+    crew.forEach((f) => { f.want = 1; }); hiss(.7, { f: 300, to: 6000, v: .3 }); await tween(.55, (k) => { fx.lens = .2 + k * k * 1.3; fx.zoom = Math.sin(k * Math.PI) * .3; }); fx.lens = 9; fx.zoom = 0; fx.flash = .8; mode = "hot"; sam.lean.rotation.x = 0; shout("RESPECT", "#ffd75e", false, "احترام"); E.trill(1.5, .35); E.say("Respect!", { pitch: .7, rate: .85 }); tune = E.music(true); burst(170); E.kickIcon(9); E.buzzPhone([60, 50, 60, 50, 140]);
+    const off = E.onTap(() => { if (toss <= 0) hop = hop > .3 ? hop : 1; burst(34); sam.head.kick(pick([-3, 3]), 1); hiss(.18, { f: 1800, v: .25 }); }); hint("Tap to dance", "tap"); await wait(6.4); hint(""); toss = 3.62; shout("OPA!", "#ffd75e"); E.trill(1.3, .3); E.say("Opa!", { pitch: .7, rate: .85 }); burst(160); await wait(4.6);
     line("Sammer", more.length ? "Best day of my life. Someone has to see this line." : "Best day of my life. Right, I've got a comedy night to get to.", 0); const to = await E.choose([{ id: "show", text: "Off to the show" }, ...more]); E.hushLine(); off(); tune.stop(); await tween(.4, (k) => { fx.warm = 1 - k; }); fx.warm = 0; return [to, s];
 }
 

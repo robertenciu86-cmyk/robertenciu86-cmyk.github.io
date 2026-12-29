@@ -1,6 +1,6 @@
 // Scenery and props: towers, shopfronts, trains, shisha pipes, the racing-car chair.
 import * as T from "./three.js";
-import { paint, tex, speckle, mesh, box, vinyl, glow, smokeTex, rand, pick, env } from "./engine.js";
+import { paint, tex, speckle, mesh, box, vinyl, glow, smokeTex, rand, pick, env, makeSharp } from "./engine.js";
 
 const std = (o) => new T.MeshStandardMaterial(o);
 export const chrome = () => std({ color: "#e8ebf0", metalness: 1, roughness: .14 });
@@ -70,12 +70,15 @@ export function ad(i, w = 320, h = 1000) {
         set(w * .12); g.fillText("QUINTAIN", w * .08, h - w * .36); g.fillText("LIVING", w * .08, h - w * .24); g.beginPath(); g.moveTo(w * .76, h - w * .36); g.lineTo(w * .92, h - w * .36); g.lineTo(w * .84, h - w * .25); g.fill();
     });
 }
-const keep = (m) => { m.userData.keep = true; return m; };
-const lit = keep(new T.MeshBasicMaterial({ color: new T.Color("#fff4ec").multiplyScalar(1.12) }));
+// The light round a banner is painted on, flat behind it. Nothing here is brighter than the bloom cut-off, so thin edges cannot flicker as they come closer.
+let haloTex = null;
+const halo = () => haloTex || (haloTex = paint(256, 512, (g, w, h) => { g.shadowColor = "#ff8d74"; g.shadowBlur = 44; g.shadowOffsetX = 1000; g.fillStyle = "#fff"; for (let i = 0; i < 2; i++) g.fillRect(52 - 1000, 52, w - 104, h - 104); }));
 export function banner(i, side, w = 1.5, h = 4.7) {
-    const g = new T.Group(), m = new T.MeshBasicMaterial({ map: ad(i), color: new T.Color(.86, .8, .8), fog: false }); g.add(mesh(new T.PlaneGeometry(w, h), m, 0, h / 2 + .75, .05, false)); g.add(mesh(new T.BoxGeometry(w + .14, h + .14, .07), lit, 0, h / 2 + .75, 0, false));
-    const steel = std({ color: "#2b2d33", metalness: .7, roughness: .4 }); for (const d of [-1, 1]) g.add(mesh(new T.CylinderGeometry(.045, .045, h + 1.6, 8), steel, d * (w / 2 + .14), h / 2 + .8, -.02, false));
-    const s = glow("#ff3a28", 3.4, .1); s.position.set(0, .5, .3); g.add(s); g.rotation.y = -side * .2; return g;
+    const g = new T.Group(), see = { transparent: true }, m = new T.MeshBasicMaterial({ map: ad(i), color: new T.Color(.86, .8, .8), ...see }), edge = new T.MeshBasicMaterial({ color: "#e9dcd6", ...see }), soft = new T.MeshBasicMaterial({ map: halo(), blending: T.AdditiveBlending, depthWrite: false, ...see }), y = h / 2 + .75;
+    g.add(mesh(new T.PlaneGeometry(w * 1.68, h * 1.24), soft, 0, y, -.06, false)); g.add(mesh(new T.BoxGeometry(w + .12, h + .12, .06), edge, 0, y, 0, false)); g.add(mesh(new T.PlaneGeometry(w, h), m, 0, y, .07, false));
+    const steel = std({ color: "#2b2d33", metalness: .7, roughness: .4, ...see }); for (const d of [-1, 1]) g.add(mesh(new T.CylinderGeometry(.045, .045, h + 1.6, 8), steel, d * (w / 2 + .14), h / 2 + .8, -.02, false));
+    // comes up out of the haze instead of popping in
+    g.userData.fade = (k) => { m.opacity = edge.opacity = steel.opacity = k; soft.opacity = .3 * k; }; g.rotation.y = -side * .2; return g;
 }
 export function aBoard(i) {
     const g = new T.Group(), frame = std({ color: "#f3f1ee", roughness: .35 }); const f = mesh(box(.86, 1.34, .05, .02), frame, 0, .7, 0); f.rotation.x = -.13; g.add(f);
@@ -156,6 +159,61 @@ export function barberPole(h = 1.6) {
     g.tick = (dt) => { map.offset.y -= dt * .35; }; return g;
 }
 
+// ---------- Arabian nights ----------
+// All painted once and shared, so hanging up more of it costs one flat shape each.
+const painted = {};
+const once = (name, w, h, draw) => { const t = painted[name] || (painted[name] = paint(w, h, draw)); return t; };
+const star8 = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, q = i % 2 ? r * .7654 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); };
+const crescent = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, .75, Math.PI * 2 - .75); g.arc(x + r * .42, y, r * .74, Math.PI * 2 - 1.12, 1.12, true); g.closePath(); };
+function lamp(g, x, y, s, glass) {
+    g.save(); g.translate(x, y); g.scale(s, s); const l = g.createRadialGradient(0, 62, 4, 0, 62, 78); l.addColorStop(0, glass + "cc"); l.addColorStop(1, glass + "00"); g.fillStyle = l; g.fillRect(-80, -20, 160, 160);
+    g.fillStyle = "#d9a02f"; g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.quadraticCurveTo(8, 16, 26, 28); g.lineTo(-26, 28); g.quadraticCurveTo(-8, 16, -4, 0); g.fill(); g.fillRect(-29, 27, 58, 6);
+    g.beginPath(); g.moveTo(-27, 33); g.lineTo(27, 33); g.lineTo(34, 62); g.lineTo(20, 96); g.lineTo(-20, 96); g.lineTo(-34, 62); g.closePath(); const b = g.createLinearGradient(0, 33, 0, 96); b.addColorStop(0, glass); b.addColorStop(.5, "#fff3cf"); b.addColorStop(1, glass); g.fillStyle = b; g.fill(); g.strokeStyle = "#d9a02f"; g.lineWidth = 5; g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(-9, 33); g.lineTo(-11, 62); g.lineTo(-7, 96); g.moveTo(9, 33); g.lineTo(11, 62); g.lineTo(7, 96); g.moveTo(-34, 62); g.lineTo(34, 62); g.stroke();
+    g.fillStyle = "#d9a02f"; g.fillRect(-23, 95, 46, 7); g.beginPath(); g.moveTo(-9, 102); g.lineTo(9, 102); g.lineTo(0, 118); g.fill(); g.restore();
+}
+// Lanterns, stars and a crescent on a wire across the street
+export function garland(w = 7.4) {
+    const map = once("garland", 1536, 384, (g, W, H) => {
+        const y = (x) => 20 + 74 * (1 - ((x / W) * 2 - 1) ** 2); g.strokeStyle = "#2a2230"; g.lineWidth = 4; g.beginPath(); for (let x = 0; x <= W; x += 24) g.lineTo(x, y(x)); g.stroke();
+        const glass = ["#ff5a4e", "#38d6b0", "#ffc23d", "#b78bff"]; for (let i = 0; i < 9; i++) { const x = 96 + i * 168, t = y(x); g.strokeStyle = "#2a2230"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, t); g.lineTo(x, t + (i % 2 ? 34 : 14)); g.stroke(); if (i === 4) { g.fillStyle = "#ffd766"; crescent(g, x + 4, t + 78, 56); g.fill(); } else if (i % 2) { g.fillStyle = "#ffd766"; star8(g, x, t + 62, 29); g.fill(); g.fillStyle = "#fff4d2"; star8(g, x, t + 62, 14); g.fill(); } else lamp(g, x, t + 14, 1.35, glass[i / 2 % 4]); }
+    }), m = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: T.DoubleSide }); m.color.setScalar(1.08); const g = new T.Mesh(new T.PlaneGeometry(w, w / 4), m); g.renderOrder = 1; return g;
+}
+export function palm(h = 4.6) {
+    const map = once("palm", 512, 768, (g, w) => {
+        g.lineCap = "round"; const cx = w / 2, cy = 190; for (let i = 0; i < 26; i++) { const y = 768 - i * 22.5, k = i / 26, x = cx + Math.sin(k * 1.6) * 16 - 16; g.fillStyle = i % 2 ? "#6d4a2a" : "#86603a"; g.beginPath(); g.ellipse(x, y, 25 - k * 8, 15, 0, 0, 7); g.fill(); }
+        for (let i = 0; i < 13; i++) { const a = -Math.PI * (i / 12) * 1.24 + Math.PI * .12, L = 225, ex = cx + Math.cos(a) * L, ey = cy + Math.sin(a) * L * .72 + 72, mx = cx + Math.cos(a) * L * .55, my = cy + Math.sin(a) * L * .85 - 26; const at = (t) => [(1 - t) ** 2 * cx + 2 * (1 - t) * t * mx + t * t * ex, (1 - t) ** 2 * cy + 2 * (1 - t) * t * my + t * t * ey]; for (let k = 2; k < 30; k++) { const t = k / 30, [x, y] = at(t), [x2, y2] = at(t + .02), d = Math.atan2(y2 - y, x2 - x), l = 62 * Math.sin(t * 2.7 + .3); for (const s of [-1, 1]) { g.strokeStyle = (k + i) % 3 ? "#2f7d43" : "#4aa35a"; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(d + s * .85) * l, y + Math.sin(d + s * .85) * l + 5); g.stroke(); } } }
+        g.fillStyle = "#c77b22"; for (let i = 0; i < 22; i++) { g.beginPath(); g.arc(cx + rand(-34, 34), cy + 34 + rand(-14, 34), 7, 0, 7); g.fill(); }
+    }); const m = new T.Mesh(new T.PlaneGeometry(h * 2 / 3, h), new T.MeshBasicMaterial({ map, transparent: true, alphaTest: .2, side: T.DoubleSide, fog: false })); m.position.y = h / 2; const g = new T.Group(); g.add(m); return g;
+}
+// Domes and minarets under a very large moon
+export const skyline = () => once("skyline", 1024, 1024, (g, w, h) => {
+    const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#0d1040"); l.addColorStop(.4, "#4a1f6e"); l.addColorStop(.68, "#d1496a"); l.addColorStop(.84, "#ffab4d"); g.fillStyle = l; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 170; i++) { g.fillStyle = `rgba(255,244,214,${rand(.3, 1)})`; const r = rand(1, 3); g.fillRect(rand(0, w), rand(0, h * .5), r, r); }
+    const c = g.createRadialGradient(600, 300, 30, 600, 300, 230); c.addColorStop(0, "rgba(255,226,150,.55)"); c.addColorStop(1, "rgba(255,226,150,0)"); g.fillStyle = c; g.fillRect(300, 0, 724, 560); g.fillStyle = "#ffe7a6"; crescent(g, 600, 300, 104); g.fill();
+    const dome = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x - r, y); g.bezierCurveTo(x - r * 1.35, y - r * .8, x - r * .5, y - r * 1.15, x, y - r * 1.6); g.bezierCurveTo(x + r * .5, y - r * 1.15, x + r * 1.35, y - r * .8, x + r, y); g.fill(); g.fillRect(x - r, y - 1, r * 2, h); g.fillStyle = "#ffd766"; g.fillRect(x - 2, y - r * 1.6 - 30, 4, 32); crescent(g, x, y - r * 1.6 - 40, 13); g.fill(); };
+    const tower = (x, y, r, col) => { g.fillStyle = col; g.fillRect(x - r, y, r * 2, h); g.fillRect(x - r * 1.6, y + 70, r * 3.2, 13); g.fillRect(x - r * 1.6, y + 190, r * 3.2, 13); dome(x, y, r, col); };
+    const win = (x, y, r) => { g.fillStyle = "#ffd98a"; g.beginPath(); g.moveTo(x - r, y + r * 2.6); g.lineTo(x - r, y); g.quadraticCurveTo(x - r, y - r, x, y - r * 1.6); g.quadraticCurveTo(x + r, y - r, x + r, y); g.lineTo(x + r, y + r * 2.6); g.fill(); };
+    const far = "#7b2f6b", near = "#2a1246"; dome(210, 660, 74, far); dome(860, 640, 90, far); tower(330, 520, 19, far); tower(740, 500, 21, far); tower(105, 470, 25, near); tower(925, 450, 27, near); dome(512, 690, 150, near); dome(285, 770, 84, near); dome(742, 770, 84, near); g.fillStyle = near; g.fillRect(0, 810, w, 300);
+    for (let i = 0; i < 17; i++) win(38 + i * 59, 860, 13); for (const [x, y] of [[452, 750], [512, 742], [572, 750], [285, 800], [742, 800]]) win(x, y, 12);
+});
+export function rug(w, d) {
+    const map = once("rug", 512, 768, (g, W, H) => {
+        const bands = [["#7d1020", 0], ["#e5b64c", 14], ["#14234f", 22], ["#e5b64c", 66], ["#a3172b", 74]]; for (const [c, m] of bands) { g.fillStyle = c; g.fillRect(m, m, W - m * 2, H - m * 2); }
+        g.fillStyle = "#e5b64c"; for (let x = 44; x < W; x += 47) for (const y of [44, H - 44]) { star8(g, x, y, 13); g.fill(); } for (let y = 91; y < H - 60; y += 45) for (const x of [44, W - 44]) { star8(g, x, y, 13); g.fill(); }
+        for (const [r, c] of [[182, "#14234f"], [166, "#e5b64c"], [156, "#7d1020"], [106, "#e5b64c"], [96, "#1c6b62"], [50, "#e5b64c"], [38, "#a3172b"]]) { g.fillStyle = c; star8(g, W / 2, H / 2, r); g.fill(); }
+        for (const [x, y] of [[126, 150], [W - 126, 150], [126, H - 150], [W - 126, H - 150]]) for (const [r, c] of [[46, "#e5b64c"], [36, "#14234f"], [16, "#e5b64c"]]) { g.fillStyle = c; star8(g, x, y, r); g.fill(); } speckle(g, W, H, 9000, ["rgba(0,0,0,.14)", "rgba(255,230,190,.08)"], 3);
+    }); const m = mesh(new T.PlaneGeometry(w, d), std({ map, roughness: .95 }), 0, .012, 0, false); m.rotation.x = -Math.PI / 2; return m;
+}
+export function camel() {
+    const g = new T.Group(), hide = vinyl("#cf9a5b", { roughness: .7, clearcoat: .1 }), dark = vinyl("#5b3a20"), red = vinyl("#b3172a", { roughness: .7 }), gold = std({ color: "#f2c35b", metalness: 1, roughness: .25 }), ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const b = mesh(new T.SphereGeometry(r, 24, 18), m, x, y, z, false); b.scale.set(sx, sy, sz); return b; };
+    g.add(ball(.42, hide, 0, 1.35, -.2, .85, .8, 1.35), ball(.27, hide, 0, 1.68, -.2, .85, 1.05, .95)); for (const x of [-.2, .2]) for (const z of [-.55, .15]) { g.add(mesh(new T.CylinderGeometry(.075, .055, 1.1, 14), hide, x, .6, z, false)); g.add(ball(.09, dark, x, .06, z + .03, 1, .6, 1.2)); }
+    const cover = mesh(new T.SphereGeometry(.45, 28, 16, 0, Math.PI * 2, 0, 1.25), red, 0, 1.36, -.2, false); cover.scale.set(.9, 1.35, .95); g.add(cover); const trim = mesh(new T.TorusGeometry(.427, .024, 8, 40), gold, 0, 1.55, -.2, false); trim.rotation.x = Math.PI / 2; trim.scale.set(.9, .95, 1); g.add(trim);
+    const neck = new T.Group(); neck.position.set(0, 1.35, .3); g.add(neck); const bend = new T.CatmullRomCurve3([[0, 0, 0], [0, -.05, .28], [0, .3, .5], [0, .82, .5]].map((p) => new T.Vector3(...p))); neck.add(mesh(new T.TubeGeometry(bend, 24, .115, 14), hide, 0, 0, 0, false));
+    const head = new T.Group(); head.position.set(0, .9, .52); neck.add(head); head.add(ball(.16, hide, 0, 0, 0, .9, .9, 1.1), ball(.115, hide, 0, -.05, .2, .95, .8, 1.25), ball(.03, dark, -.05, -.02, .33), ball(.03, dark, .05, -.02, .33)); const lip = mesh(new T.TorusGeometry(.055, .011, 8, 18, Math.PI), dark, 0, -.085, .315, false); lip.rotation.z = Math.PI; head.add(lip);
+    for (const s of [-1, 1]) { head.add(ball(.052, vinyl("#fff"), s * .1, .06, .1), ball(.03, vinyl("#120b07", { roughness: .1 }), s * .11, .055, .142), ball(.058, hide, s * .1, .083, .098, 1.05, .7, 1), ball(.05, hide, s * .13, .15, -.06, .5, 1.2, .5)); const tassel = mesh(new T.ConeGeometry(.045, .16, 12), pick([gold, red]), s * .15, -.12, .04, false); head.add(tassel); }
+    const band = mesh(new T.TorusGeometry(.13, .017, 8, 28), red, 0, 0, .1, false); head.add(band); head.add(ball(.032, gold, 0, .13, .1)); g.head = head; g.neck = neck; return g;
+}
+
 // ---------- trains ----------
 export const LINES = {
     metropolitan: { name: "Metropolitan line", colour: "#9b0056", big: true }, jubilee: { name: "Jubilee line", colour: "#a0a5a9" },
@@ -211,6 +269,41 @@ export function raceChair() {
     for (const d of [-1, 1]) { car.add(mesh(new T.SphereGeometry(.075, 20, 14), new T.MeshBasicMaterial({ color: new T.Color("#fff4d0").multiplyScalar(2.6) }), d * .25, .2, 1.04, false)); const l = glow("#ffeebb", .8, .6); l.position.set(d * .25, .2, 1.15); car.add(l); }
     const wheel = mesh(new T.TorusGeometry(.13, .022, 12, 32), black, 0, .5, .42); wheel.rotation.x = -.45; car.add(wheel); g.wheel = wheel; const hub = mesh(new T.CylinderGeometry(.045, .045, .03, 20).rotateX(Math.PI / 2 - .45), new T.MeshStandardMaterial({ color: "#ffd24a", metalness: 1, roughness: .2 }), 0, .5, .425); car.add(hub);
     const wing = mesh(box(.86, .04, .2, .015), red, 0, .74, -.62); car.add(wing); for (const d of [-1, 1]) car.add(mesh(box(.03, .18, .12, .01), black, d * .3, .65, -.62)); return g;
+}
+// The ordinary kind, for people of ordinary height: chrome base, red leather, armrests, footrest
+export function barberChair() {
+    const g = new T.Group(), hide = vinyl("#9c1c28", { roughness: .4 }), steel = chrome(), put = (geo, m, x, y, z, rx = 0) => { const q = mesh(geo, m, x, y, z, false); q.rotation.x = rx; g.add(q); };
+    put(new T.CylinderGeometry(.38, .44, .07, 36), steel, 0, .035, 0); put(new T.CylinderGeometry(.09, .12, .42, 20), steel, 0, .26, 0); put(box(.86, .18, .74, .07), hide, 0, .55, 0); put(box(1.12, 1.1, .15, .07), hide, 0, 1.12, -.42, -.08); put(box(.5, .3, .13, .06), hide, 0, 1.82, -.47);
+    for (const d of [-1, 1]) { put(box(.15, .1, .66, .04), hide, d * .6, .96, .04); put(box(.05, .36, .3, .02), steel, d * .6, .75, .04); put(box(.035, .035, .46, .01), steel, d * .17, .33, .52, .7); } put(box(.62, .05, .28, .02), steel, 0, .15, .74, .25); return g;
+}
+// A grown man having his hair cut: sat back, gown on, feet on the footrest
+function customer(look) {
+    const g = barberChair(), f = makeSharp(look), S = 1.45, gown = vinyl("#23262f", { roughness: .55, clearcoat: .25 }), put = (geo, m, x, y, z) => { const q = mesh(geo, m, x, y, z, false); g.add(q); return q; };
+    for (const n of ["armL", "armR", "legL", "legR"]) f.parts[n].visible = false; f.group.scale.setScalar(S); f.group.position.set(0, .64 - .36 * S, -.06); g.add(f.group);
+    const top = put(new T.LatheGeometry([[.5, 0], [.49, .22], [.42, .42], [.3, .56], [.17, .64], [.14, .65]].map(([x, y]) => new T.Vector2(x, y)), 36), gown, 0, .68, -.04); top.scale.z = .8; put(box(.92, .17, .72, .08), gown, 0, .74, .3); put(box(.9, .42, .1, .05), gown, 0, .58, .66); const c = put(new T.TorusGeometry(.17, .035, 10, 32), vinyl("#f4f1ea"), 0, 1.33, -.04); c.rotation.x = Math.PI / 2 + .1;
+    for (const d of [-1, 1]) { put(new T.CapsuleGeometry(.085, .16, 6, 14), vinyl("#1d2027"), d * .18, .36, .68); const shoe = put(new T.SphereGeometry(.1, 18, 12), vinyl("#2a1a10"), d * .18, .22, .8); shoe.scale.set(.85, .7, 1.6); } g.head = f.head; return g;
+}
+// Where everybody else goes. A wall of mirrors with men sat in proper chairs in front of them, being seen to by staff.
+export function adultSection() {
+    const g = new T.Group(), gold = std({ color: "#d9a441", metalness: .8, roughness: .3 }), glass = new T.MeshBasicMaterial({ color: "#54727c" }), bulb = new T.MeshBasicMaterial({ color: new T.Color("#ffe2ae").multiplyScalar(1.25) }), heads = [], arms = [];
+    g.add(mesh(new T.PlaneGeometry(6.2, 4.4), std({ color: "#1c4a47", roughness: .9 }), 0, 2.2, -1.1, false), mesh(box(6.2, .12, .06, .02), gold, 0, .95, -1.06, false), mesh(box(6.2, .3, 2.9, .03), std({ color: "#5a3825", roughness: .6 }), 0, -.15, .2, false), mesh(box(6.2, .05, .05, .01), gold, 0, -.02, 1.66, false));
+    [[0, -1.2, 1], [1, 1.22, 0]].forEach(([look, x, side]) => {
+        const c = customer(look); c.position.set(x, 0, .1); c.rotation.y = x < 0 ? .42 : -.42; g.add(c); heads.push(c.head); g.add(mesh(box(1.28, 1.2, .06, .05), gold, x, 1.72, -1.05, false), mesh(new T.PlaneGeometry(1.14, 1.06), glass, x, 1.72, -1.01, false)); for (let i = 0; i < 4; i++) for (const d of [-1, 1]) g.add(mesh(new T.SphereGeometry(.045, 10, 8), bulb, x + d * .64, 1.3 + i * .28, -.98, false));
+        if (!side) return; const f = makeSharp(side > 0 ? 5 : 4, { robe: "", top: "#dcd8ce", legs: "#23252c" }), near = side > 0 ? "L" : "R", arm = f.parts["arm" + near]; f.group.scale.setScalar(1.6); f.group.position.set(x + side * 1.02, 0, .05); f.group.rotation.y = -side * .5; arm.rotation.z = -side * 2.35; f.parts["fore" + near].rotation.x = -.35; arms.push([arm, side]);
+        const tool = mesh(box(.075, .19, .06, .015), vinyl("#17181c"), 0, -.25, .01, false); f.parts["fore" + near].add(tool); g.add(f.group); heads.push(f.head);
+    });
+    const sign = section(false); sign.scale.setScalar(.9); sign.position.set(.1, 2.74, -.8); g.add(sign);
+    g.tick = (t) => { heads.forEach((h, i) => { h.rotation.y = Math.sin(t * .6 + i * 2.1) * .16; h.rotation.z = Math.sin(t * .9 + i) * .03; }); arms.forEach(([a, d], i) => { a.rotation.z = -d * (2.35 + Math.sin(t * 7 + i * 2) * .08); a.rotation.x = Math.sin(t * 2.3 + i) * .12; }); }; return g;
+}
+// Hanging signs: one very cheerful, one not
+export function section(kids) {
+    const g = new T.Group(), H = kids ? 320 : 176, W = kids ? 1 : 3, map = paint(640, H, (c, w, h) => {
+        c.textAlign = "center"; c.textBaseline = "middle"; const F = '"Hammersmith One", "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif';
+        if (!kids) { c.fillStyle = "#14110f"; c.fillRect(0, 0, w, h); c.strokeStyle = "#e0b04a"; c.lineWidth = 6; c.strokeRect(10, 10, w - 20, h - 20); c.fillStyle = "#ffd470"; c.font = `66px ${F}`; c.fillText("قسم الكبار", w / 2, 56); c.font = `68px ${F}`; c.fillText("ADULTS SECTION", w / 2, 126, w - 50); return; }
+        c.fillStyle = "#ffd638"; c.fillRect(0, 0, w, h); const cols = ["#e2352f", "#1d6fe0", "#1fa35a", "#a63fc9", "#f0731a"]; for (let i = 0; i < 26; i++) { c.fillStyle = cols[i % 5]; c.beginPath(); c.arc((i % 13) * 52 + 8, i < 13 ? 10 : h - 10, 17, 0, 7); c.fill(); }
+        c.fillStyle = "#1d6fe0"; c.font = `78px ${F}`; c.fillText("قسم الأطفال", w / 2, 82); c.lineJoin = "round"; [..."KIDS"].forEach((t, i) => { c.save(); c.translate(152 + i * 112, 180 + (i % 2 ? 8 : -6)); c.rotate((i % 2 ? 1 : -1) * .1); c.font = `132px ${F}`; c.strokeStyle = "#fff"; c.lineWidth = 16; c.strokeText(t, 0, 0); c.fillStyle = cols[i]; c.fillText(t, 0, 0); c.restore(); }); c.fillStyle = "#14183a"; c.font = `48px ${F}`; c.fillText("SECTION", w / 2, 270);
+    }), wood = vinyl(kids ? "#f0731a" : "#0c0a09"), face = new T.MeshBasicMaterial({ map, color: kids ? "#e8e2d8" : "#fff" });
+    const b = new T.Mesh(new T.BoxGeometry(W, W * H / 640, .04), [wood, wood, wood, wood, face, wood]); g.add(b); const cords = new T.Group(); for (const d of [-1, 1]) cords.add(mesh(new T.CylinderGeometry(.006, .006, 2, 6), vinyl("#2a2420"), d * .4, 1.24, 0, false)); g.add(cords); g.cords = cords; return g;
 }
 export function clippers() {
     const g = new T.Group(), black = vinyl("#15161a", { roughness: .3 }), gold = new T.MeshStandardMaterial({ color: "#f5c04a", metalness: 1, roughness: .18 });

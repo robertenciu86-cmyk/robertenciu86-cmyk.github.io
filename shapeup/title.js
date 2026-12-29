@@ -8,7 +8,7 @@ export async function hairyTitle(canvas, alive) {
         const w = canvas.clientWidth; if (!w) return; dpr = Math.min(devicePixelRatio || 1, 2); g.font = FONT(100); size = Math.min(170, w * .9 / g.measureText("SHAPE UP").width * 100); W = w; H = size * 1.42; canvas.style.height = H + "px"; canvas.width = W * dpr; canvas.height = H * dpr;
         g.font = FONT(size); x0 = (W - g.measureText("SHAPE UP").width) / 2; base = H - size * .2;
         // lettering with a barber-pole side
-        face = document.createElement("canvas"); face.width = canvas.width; face.height = canvas.height; const c = face.getContext("2d"); c.scale(dpr, dpr); c.font = FONT(size); const d = Math.round(size * .085);
+        face = document.createElement("canvas"); face.width = canvas.width; face.height = canvas.height; const c = face.getContext("2d", { willReadFrequently: true }); c.scale(dpr, dpr); c.font = FONT(size); const d = Math.round(size * .085);
         const pole = document.createElement("canvas"); pole.width = pole.height = 30; const p = pole.getContext("2d"); p.fillStyle = "#fff"; p.fillRect(0, 0, 30, 30); for (const [k, col] of [[0, "#dc241f"], [15, "#1d3fc4"]]) for (const o of [-30, 0, 30]) { p.fillStyle = col; p.beginPath(); p.moveTo(k + o, 0); p.lineTo(k + o + 8, 0); p.lineTo(k + o + 38, 30); p.lineTo(k + o + 30, 30); p.fill(); }
         c.lineJoin = "round"; c.strokeStyle = "#070a20"; c.lineWidth = size * .07; for (let i = 0; i <= d; i++) c.strokeText("SHAPE UP", x0 + i * .55, base + i);
         c.fillStyle = c.createPattern(pole, "repeat"); for (let i = d; i > 0; i--) c.fillText("SHAPE UP", x0 + i * .55, base + i);

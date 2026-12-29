@@ -13,21 +13,21 @@ const std = P.std, linear = (k) => k, calm = matchMedia("(prefers-reduced-motion
 const COLOURS = { Metropolitan: "#9b0056", Jubilee: "#8d949a", Victoria: "#0098d4", District: "#007d32", Central: "#e1251b", Circle: "#e8bd00", Hammersmith: "#f3a9bb", Suffragette: "#5bbd72", Mildmay: "#0077ad", Walk: "#14183a" };
 const KX = "King's Cross", SEVEN = [["Victoria", 3, "Seven Sisters"], ["Walk", 0, "South Tottenham"]], GOSPEL = [["Suffragette", 4, "South Tottenham"]], END = "Dagenham Heathway";
 const ROUTES = {
-    Uxbridge: { tot: [74, [["Metropolitan", 16, KX], ...SEVEN]], dag: [87, [["Metropolitan", 12, "Finchley Road"], ["Jubilee", 15, "West Ham"], ["District", 7, END]]], why: "Fell asleep on the way back. Went straight through Wembley Park." },
-    Stanmore: { tot: [51, [["Jubilee", 9, "West Hampstead"], ["Mildmay", 3, "Gospel Oak"], ...GOSPEL]], dag: [75, [["Jubilee", 25, "West Ham"], ["District", 7, END]]], why: "Got the same train back. Forgot to get off." },
-    Amersham: { tot: [80, [["Metropolitan", 17, KX], ...SEVEN]], dag: [93, [["Metropolitan", 21, "Liverpool Street"], ["Central", 2, "Mile End"], ["District", 10, END]]], why: "I saw a cow. Then I slept through Wembley Park." },
-    Barking: { tot: [19, [["Suffragette", 7, "South Tottenham"]]], dag: [6, [["District", 3, END]]], why: "I'll get the next one back. They all go back." },
-    Aldgate: { tot: [36, [["Circle", 5, KX], ...SEVEN]], dag: [35, [["Walk", 0, "Aldgate East"], ["District", 13, END]]], why: "A man said change here. He didn't say to what." },
-    Watford: { tot: [74, [["Metropolitan", 15, KX], ...SEVEN]], dag: [88, [["Metropolitan", 19, "Liverpool Street"], ["Central", 2, "Mile End"], ["District", 10, END]]], why: "Fell asleep on the way back. Missed Baker Street." }
+    Uxbridge: { tot: [74, [["Metropolitan", 16, KX], ...SEVEN]], dag: [87, [["Metropolitan", 12, "Finchley Road"], ["Jubilee", 15, "West Ham"], ["District", 7, END]]], why: "I got a train back but fell asleep and missed Baker Street." },
+    Stanmore: { tot: [51, [["Jubilee", 9, "West Hampstead"], ["Mildmay", 3, "Gospel Oak"], ...GOSPEL]], dag: [75, [["Jubilee", 25, "West Ham"], ["District", 7, END]]], why: "I got the train back but changed at the wrong station." },
+    Amersham: { tot: [80, [["Metropolitan", 17, KX], ...SEVEN]], dag: [93, [["Metropolitan", 21, "Liverpool Street"], ["Central", 2, "Mile End"], ["District", 10, END]]], why: "I got a train back but fell asleep and missed Baker Street." },
+    Barking: { tot: [19, [["Suffragette", 7, "South Tottenham"]]], dag: [6, [["District", 3, END]]], why: "I tried to get back from Barking but got on another wrong train." },
+    Aldgate: { tot: [36, [["Circle", 5, KX], ...SEVEN]], dag: [35, [["Walk", 0, "Aldgate East"], ["District", 13, END]]], why: "I tried to get back from Aldgate but changed onto the wrong line." },
+    Watford: { tot: [74, [["Metropolitan", 15, KX], ...SEVEN]], dag: [88, [["Metropolitan", 19, "Liverpool Street"], ["Central", 2, "Mile End"], ["District", 10, END]]], why: "I got a train back but fell asleep and missed Baker Street." }
 };
 // Going round on purpose after the party, from Edgware Road
 const VISITS = { tot: [35, [["Hammersmith", 4, KX], ...SEVEN]], dag: [51, [["Hammersmith", 9, "Aldgate East"], ["District", 13, END]]] };
 // Photo positions below are pixels in the original picture; every layer has 110 extra pixels of sky on top.
 const HOSTS = {
     dag: { name: "Rob", place: END, w: 1402, h: 1122, focus: 735, roof: 590, mouth: [705, 440], ground: "#77787c", brick: ["#6b4a3c", "#7d5644", "#55392e"], foods: [["food-chicken.webp", .62, "+1,900 kcal"], ["food-jar.webp", .6, "+4,520 kcal"], ["food-chicken.webp", .7, "+2,100 kcal"]], hands: [[985, 440], [455, 330]], pour: [455, 320], goo: ["#3a1a0a", "#4d240e", "#2c1206"], glossy: true,
-        omen: "Why is the roof dripping?", hello: "SAMMER! You're skin and bones.", pitch: "Nutella chicken. My own recipe.", push: "One more. For the journey.", last: "Finish the jar. FINISH THE JAR.", no: ["I've eaten!", "That's chicken!", "Rob, no", "Mmf"], verdict: "Nutella chicken", gutted: "You don't like my cooking?", beg: "Where are you going? There's pudding!", bye: "He'll be back. They always come back." },
+        omen: "Why is the roof dripping?", hello: "SAMMER! You're skin and bones.", pitch: "Nutella chicken. My own recipe.", push: "One more. For the journey.", last: "Finish the jar. FINISH THE JAR.", no: ["I've eaten!", "That's chicken!", "Rob, no"], verdict: "Nutella chicken", food: "Nutella chicken", tease: "Yeah, you're watching your weight…", gutted: "You don't like my cooking?", bye: "He'll be back. They always come back." },
     tot: { name: "Ridwan", place: "South Tottenham", w: 1448, h: 1086, focus: 800, roof: 500, mouth: [815, 300], ground: "#5d5e63", brick: ["#8a6a4c", "#1f2f6b", "#e8762b"], foods: [["food-masala.webp", .66, "+1,150 kcal"], ["food-masala.webp", .58, "+1,150 kcal"], ["food-masala.webp", .72, "+1,150 kcal"]], hands: [[1180, 380], [600, 210]], pour: [600, 215], goo: ["#c8561a", "#e0701f", "#a83e10"], glossy: false,
-        omen: "Is it raining paprika?", hello: "SAMMER! You look hungry, bro.", pitch: "Just a pinch of tandoori masala.", push: "That was a pinch. This is a handful.", last: "Whole bag. WHOLE BAG.", no: ["I've eaten!", "My eyes!", "Ridwan, no", "Mmf"], verdict: "Tandoori masala", gutted: "Bro. I marinated that for two days.", beg: "Bro! You haven't had your mains!", bye: "Text me when you're home, bro!" }
+        omen: "Is it raining paprika?", hello: "SAMMER! You look hungry, bro.", pitch: "Just a pinch of tandoori masala.", push: "That was a pinch. This is a handful.", last: "Whole bag. WHOLE BAG.", no: ["I've eaten!", "My eyes!", "Ridwan, no"], verdict: "Tandoori masala", food: "tandoori masala", tease: "Yeah bro, you're watching your weight…", gutted: "Bro. I marinated that for two days.", bye: "Text me when you're home, bro!" }
 };
 // A wrong train leads to one of them, in a random order, never the same one twice running.
 let left = [], last = "", met = new Set(), loading = null;
@@ -49,7 +49,7 @@ async function ride(from, who, roll, visit) {
     });
     ol.append(head); items[0].classList.add("at");
     return async () => {
-        roll.set(.4, 1); line("Sammer", visit ? `${H.name} has to see this line. Five minutes, then the show.` : ROUTES[from].why, 0); const hurry = async (secs, f) => { let k = 0; while (k < 1) { await tween(.03, () => {}, linear); k = Math.min(1, k + .033 * speed / secs); f(k); } };
+        roll.set(.4, 1); line("Sammer", visit ? `${H.name} has to see this line. Five minutes, then the show.` : `${ROUTES[from].why} Now I'm heading to ${H.place}.`, 0); const hurry = async (secs, f) => { let k = 0; while (k < 1) { await tween(.03, () => {}, linear); k = Math.min(1, k + .033 * speed / secs); f(k); } };
         await hurry(1.1, () => {});
         for (let i = 0; i < legs.length; i++) {
             const y0 = items[i].offsetTop, y1 = items[i + 1].offsetTop; roll.set(.55, 1.5);
@@ -163,7 +163,15 @@ export async function detour(from, who, home, ready, visit) {
     sprinkle = who === "dag" ? 5 : 26; await tween(1.5, (k) => { sam.root.position.x = lerp(-2.6, 0, k); sam.root.position.y = clamp((k - .72) / .14) * .165; }, (k) => k); walking = false; sam.jelly.v += 1; tone(660, .1, { v: .15 }); line("Sammer", `${H.place}${visit ? "." : "?"} ${H.omen}`, 0); await wait(2.1);
     for (let i = 0; i < 3; i++) { tone(52, .5, { to: 30, v: .5 + i * .15 }); hiss(.3, { f: 140, v: .35 + i * .15 }); fx.shake = .04 + i * .035; sam.head.kick(pick([-2, 2]), .8); E.buzzPhone(40 + i * 25); tween(.5, (k) => gloom((i + k) / 3)); if (i === 1) line("Sammer", "That's not a train.", 0); await wait(.62); }
     E.hushLine(); roll.set(.6, .5); hinge.visible = true; zoom(.75, 5.6, 1.5, 1.5); await tween(.5, (k) => { rise = k; $("hud").classList.add("clear"); fx.shake = Math.max(fx.shake, .1 * k); }, (k) => 1 - (1 - k) ** 3); slam(); roll.set(0); sprinkle *= .4;
-    shout(H.name.toUpperCase() + "!", who === "dag" ? "#ffb36b" : "#ffcf3d"); E.say(H.name === "Rob" ? "Sammer!" : "Sammer! Bro!", { pitch: .2, rate: .75 }); await wait(1.25); speak(H.hello); await wait(1.7); speak(H.pitch, 2); score();
+    shout(H.name.toUpperCase() + "!", who === "dag" ? "#ffb36b" : "#ffcf3d"); E.say(H.name === "Rob" ? "Sammer!" : "Sammer! Bro!", { pitch: .2, rate: .75 }); await wait(1.25); speak(H.hello); await wait(1.9);
+    // Sammer says no, politely. It is taken as a description.
+    await E.button("“I'm watching my weight”"); line("Sammer", "No thanks. I'm watching my weight.", 0); sam.head.kick(2, .5); await wait(1.9);
+    speak(H.tease); lunge = .5; tween(1.5, (k) => { fx.danger = k * .4; }); roll.set(.35, .4); tone(46, 1.9, { type: "sawtooth", to: 74, v: .3 }); await zoom(1.9, 4.75, 1.62, 1.95); await wait(.3); E.hushLine(); roll.set(0);
+    shout("WATCHING IT", who === "dag" ? "#ffb36b" : "#ffcf3d", "punch", "GO UP!"); E.say("Watching it go up!", { pitch: .2, rate: .85 }); talk = 1.6; lunge = 2.6; zoom(.22, 5.6, 1.5, 1.5); fx.shake = .4; fx.flash = .5; E.buzzPhone([90, 40, 260]); sam.jelly.v += 3; sam.head.kick(-7, 2.4);
+    tone(60, 1.1, { type: "sawtooth", to: 28, v: .6 }); hiss(.8, { f: 260, v: .7, q: .6 }); [262, 330, 392, 523, 659, 784].forEach((f, i) => tone(f, .16, { type: "square", v: .1, at: .3 + i * .07 }));
+    // and the needle goes up as he says it
+    tween(.7, (k) => { fx.danger = .4 * (1 - k); fx.zoom = .3 * (1 - k); }); await tween(1.25, (k) => weigh(`${Math.round(58 + k * 214)} kg`, "#ff4a3d"), linear); shownKg = -1; await wait(.35);
+    speak(H.pitch, 2); score();
 
     // 3. dinner is served, faster and faster
     for (let i = 0; i < SERVED && saved < ENOUGH && eaten <= SERVED - ENOUGH; i++) { throwFood(i); if (food[0] && food[0].hold) while (food.some((f) => f.hold > 0 && !f.bat)) await wait(.05); await wait(lerp(1.15, .62, i / 11)); if (i === 3) { E.pop(H.no[0], sam.head.mesh); } if (i === 5) { speak(H.push, 1.8); E.pop(H.no[2], sam.head.mesh); } if (i === 8) { E.pop(H.no[1], sam.head.mesh); } }
@@ -177,7 +185,7 @@ export async function detour(from, who, home, ready, visit) {
     sam.jelly.v += 9; buttons.forEach((b, i) => { b.position.set(0, .75 + i * .12, .6); b.userData.v.set(rand(-2, 2), rand(1, 3.5), rand(4, 7)); tone(900 + i * 160, .07, { type: "square", v: .14, at: i * .07 }); }); broken = true; weigh("ERROR", "#ff4a3d"); fx.shake = .3; fx.flash = .7; tone(55, 1.6, { type: "sawtooth", to: 24, v: .6 }); hiss(.8, { f: 200, v: .7 }); E.buzzPhone([200, 60, 200]);
 
     // 5. overfed
-    fx.warm = 0; tween(.6, (k) => { fx.grey = k * .7; fx.danger = lerp(.5, .75, k); }); const box = $("stuffed"), batted = saved ? `You batted away ${saved}. He needed ${ENOUGH}.` : visit ? "He'll need two seats at the show." : "He won't fit in the barber's race car."; box.firstElementChild.textContent = "OVERFED"; box.lastElementChild.textContent = `${heavy} kg. ${H.verdict}, courtesy of ${H.name}. ${batted}`; box.hidden = false; [196, 185, 174.6, 130.8].forEach((f, i) => tone(f, i === 3 ? 1.4 : .32, { type: "sawtooth", v: .14, at: .25 + i * .34 }));
+    fx.warm = 0; tween(.6, (k) => { fx.grey = k * .7; fx.danger = lerp(.5, .75, k); }); const box = $("stuffed"), batted = saved ? `You batted away ${saved}. He needed ${ENOUGH}.` : visit ? "He'll need two seats at the show." : "He won't fit in the barber's race car seat."; box.firstElementChild.textContent = "OVERFED"; box.lastElementChild.textContent = `${heavy} kg. ${H.verdict}, courtesy of ${H.name}. ${batted}`; box.hidden = false; [196, 185, 174.6, 130.8].forEach((f, i) => tone(f, i === 3 ? 1.4 : .32, { type: "sawtooth", v: .14, at: .25 + i * .34 }));
     zoom(5, 4.1, 1.3, 1.4); await wait(1.2); let to = home; if (visit) to = await ask("Worth it. Roll me somewhere."); else { line("Sammer", "Roll me home.", 0); await E.button(`Roll him to ${home}`); } box.hidden = true; E.hushLine(); quit();
 
     // 6. and he does roll
