@@ -130,7 +130,13 @@ export function tex(name, repeat) {
     }
     return cache[key];
 }
-export const loadAll = (names) => Promise.all([...names.map((n) => new Promise((r) => { const t = tex(n), go = () => (t.image && t.image.complete !== false && t.image.width ? r() : setTimeout(go, 60)); go(); setTimeout(r, 20000); })), ...headImg.map((i) => i.decode().catch(() => {})), document.fonts ? document.fonts.load("20px 'Hammersmith One'").catch(() => {}) : 0]);
+const loads = { done: 0, total: 0 };
+export const loadAll = (names) => Promise.all([...names.map((n) => new Promise((ok) => { loads.total++; let first = true; const r = () => { if (first) loads.done++; first = false; ok(); }; const t = tex(n), go = () => (t.image && t.image.complete !== false && t.image.width ? r() : setTimeout(go, 60)); go(); setTimeout(r, 20000); })), ...headImg.map((i) => i.decode().catch(() => {})), document.fonts ? document.fonts.load("20px 'Hammersmith One'").catch(() => {}) : 0]);
+// Shows a bar on the scene card, but only if there is still something to wait for.
+export async function loading(job) {
+    const bar = $("load"), id = setInterval(() => { bar.hidden = $("card").hidden; bar.firstElementChild.style.transform = `scaleX(${loads.done / Math.max(1, loads.total)})`; }, 150);
+    await job; clearInterval(id); bar.hidden = true;
+}
 export function paint(w, h, draw, { srgb = true, repeat } = {}) {
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     draw(c.getContext("2d"), w, h);
@@ -248,7 +254,7 @@ export function makeHead(height = 1.25) {
             rim: { value: new T.Color(0, 0, 0) }, rimDir: { value: new T.Vector2(-.8, .5) }
         }
     });
-    const mesh = new T.Mesh(geo, mat); mesh.renderOrder = 5;
+    const mesh = new T.Mesh(geo, mat); mesh.renderOrder = 5; mesh.userData.tall = height * 1.02;
     const s = { a: 0, v: 0, x: 0, vx: 0, y: 0, vy: 0 };
     const h = {
         mesh, u: mat.uniforms, spring: s, auto: true, tilt: 0,
@@ -498,37 +504,70 @@ export function line(who, text, secs = 3.2) {
     if (secs) lineTimer = setTimeout(() => el.classList.remove("on"), secs * 1000);
 }
 // A small word that floats up from something in the scene. For feedback that should not stop play.
-const spot = new T.Vector3();
+const spot = new T.Vector3(); let popped = { t: -9, y: 0 };
+// Gold dust when he picks something up.
+export function sparkle(scene, at, colour = "#ffd75e", n = 12) {
+    const m = new T.SpriteMaterial({ map: glowTex, color: new T.Color(colour).multiplyScalar(1.8), blending: T.AdditiveBlending, depthWrite: false, transparent: true });
+    const bits = Array.from({ length: calm ? 4 : n }, () => { const s = new T.Sprite(m), a = rand(0, 6.28), v = rand(.5, 1.3); s.position.copy(at); s.renderOrder = 9; s.userData = { x: at.x, y: at.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + .5, r: rand(.07, .2) }; scene.add(s); return s; });
+    tween(.55, (k) => bits.forEach((s) => { const u = s.userData, e = 1 - (1 - k) ** 2; s.position.x = u.x + u.vx * e; s.position.y = u.y + u.vy * e - k * k * .5; s.scale.setScalar(u.r * (1 - k * k) + .001); }), (k) => k).then(() => { bits.forEach((s) => scene.remove(s)); m.dispose(); });
+}
 export function pop(text, at, kind = "") {
-    if (!view.camera) return; if (at.isObject3D) { at.getWorldPosition(spot); spot.y += .55; } else spot.copy(at); spot.project(view.camera); const b = document.createElement("span"); b.className = "pop " + kind; b.textContent = text;
-    b.style.left = clamp((spot.x + 1) / 2, .16, .84) * 100 + "%"; b.style.top = clamp((1 - spot.y) / 2, .2, .86) * 100 + "%"; $("pops").append(b); const half = b.offsetWidth / 2 + 10; b.style.left = clamp((spot.x + 1) / 2 * view.w, half, view.w - half) + "px"; setTimeout(() => b.remove(), 1500);
+    if (!view.camera) return; if (at.isObject3D) { at.getWorldPosition(spot); spot.y += at.userData.tall || .55; } else spot.copy(at); spot.project(view.camera); const b = document.createElement("span"); b.className = "pop " + kind; b.textContent = text;
+    b.style.left = clamp((spot.x + 1) / 2, .16, .84) * 100 + "%"; let y = clamp((1 - spot.y) / 2, .2, .86); if (clock - popped.t < .7 && Math.abs(y - popped.y) < .05) y = popped.y + .05; popped = { t: clock, y }; b.style.top = y * 100 + "%"; $("pops").append(b); const half = b.offsetWidth / 2 + 10; b.style.left = clamp((spot.x + 1) / 2 * view.w, half, view.w - half) + "px"; setTimeout(() => b.remove(), 1500);
 }
 export const setFace = (name, url) => { faces[name] = url; };
 export function hushLine() { clearTimeout(lineTimer); $("line").classList.remove("on"); }
-export function hint(text) { const el = $("hint"); el.textContent = text || ""; el.classList.toggle("on", !!text); }
+const HAND = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.500a2 2 0 0 1 4 0V10l5 1.400a2.600 2.600 0 0 1 2 2.700L19.500 19a4 4 0 0 1-4 3.500h-3a5 5 0 0 1-4-2L4.400 15a1.700 1.700 0 0 1 2.600-2.200l2 1.700z" fill="#fff" stroke="#14183a" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
+// how: "tap", "swipe" or "rub" adds a hand making that move. A colour turns the words into a line badge.
+export function hint(text, how = "") {
+    const el = $("hint"), badge = how.startsWith("#"); el.textContent = ""; el.dataset.g = badge ? "" : how; el.classList.toggle("on", !!text); if (!text) return;
+    if (how && !badge) { const g = document.createElement("span"); g.className = "g"; g.innerHTML = HAND; el.append(g); }
+    const s = document.createElement("span"); s.textContent = text; if (badge) { s.className = "chip"; s.style.setProperty("--c", how); const n = parseInt(how.slice(1), 16), l = (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; s.style.setProperty("--ink", l > 140 ? "#14183a" : "#fff"); } el.append(s);
+}
+// The line along the bottom: k runs from 0 to 1, stops adds a dot for each station on the way.
+// Where something in the scene is on the screen, in pixels, and how many pixels one metre is there
+const eye = new T.Vector3();
+export function screen(at) { const c = view.camera; eye.copy(at).applyMatrix4(c.matrixWorldInverse); const size = view.h / 2 / Math.tan(c.fov * Math.PI / 360) / Math.max(.1, -eye.z); eye.copy(at).project(c); return { x: (eye.x + 1) / 2 * view.w, y: (1 - eye.y) / 2 * view.h, size }; }
+// A tapping hand that points at something in the scene
+export function hand(at) { const el = $("hand"); if (!at) { el.hidden = true; return; } if (!el.firstChild) { el.innerHTML = HAND; } const p = screen(at); el.hidden = false; el.style.left = p.x + "px"; el.style.top = p.y + "px"; }
+let tripW = 0; addEventListener("resize", () => { tripW = 0; });
+export function trip(k, stops = 1) {
+    const el = $("trip"), off = k === null; if (off) { el.hidden = true; el.dataset.n = ""; return; }
+    if (el.dataset.n !== String(stops)) { el.dataset.n = stops; el.hidden = false; el.querySelectorAll("s").forEach((d) => d.remove()); for (let i = 1; i < stops; i++) { const d = document.createElement("s"); d.style.left = i / stops * 100 + "%"; el.append(d); } }
+    k = clamp(k); tripW = tripW || el.clientWidth; el.children[0].style.transform = `scaleX(${k.toFixed(4)})`; const head = el.querySelector("img"), src = `img/${HEADS[Math.round(beard.stage)]}`; if (head.getAttribute("src") !== src) head.src = src; head.style.transform = `translateX(${(k * tripW).toFixed(1)}px)`;
+}
+// Two pads for keeping his balance. want is the side that would save him: -1, 0 or 1.
+export function sides(want, held = 0) { for (const [id, d] of [["sideL", -1], ["sideR", 1]]) { const el = $(id); el.hidden = want === null; const c = "side" + (held === d ? " on" : want === d ? " want" : ""); if (el.className !== c) el.className = c; } }
 export function shout(text, colour = "#fff", small = false) { const el = $("shout"); el.classList.toggle("small", small); el.textContent = text; el.style.color = colour; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); }
-export function button(text) {
-    const b = $("action"); b.textContent = text; b.hidden = false;
+// secs puts a draining bar on the button, for offers that do not last.
+export function button(text, secs = 0) {
+    const b = $("action"); b.textContent = text; b.classList.remove("timed"); void b.offsetWidth; b.hidden = false; if (secs) { b.style.setProperty("--t", secs + "s"); b.classList.add("timed"); }
     return new Promise((done) => { b.onclick = () => { b.hidden = true; b.onclick = null; done(true); }; });
 }
-export function hideButton() { $("action").hidden = true; $("action").onclick = null; }
+// A stack of choices. The first is the main one; the others can carry a face. Resolves with the id.
+export function choose(list) {
+    if (list.length === 1) return button(list[0].text).then(() => list[0].id);
+    const box = $("choice"); box.innerHTML = ""; box.style.setProperty("--n", list.length); document.body.style.setProperty("--n", list.length);
+    return new Promise((done) => { list.forEach(({ id, text, img }, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "big" + (i ? " alt" : ""); if (img) { const f = document.createElement("img"); f.src = "img/" + img; f.alt = ""; b.append(f); } b.append(text); b.onclick = () => { box.hidden = true; done(id); }; box.append(b); }); box.hidden = false; });
+}
+export function hideButton() { $("action").hidden = $("choice").hidden = true; $("action").onclick = null; }
 // Between scenes: the view closes into a roundel, Sammer slides along the map, and it opens on the next place.
 const mapStops = () => document.querySelectorAll("#map li");
 export async function interlude({ img, title, text, from = 0, to = from, secs = 2.5, map = true }) {
     const c = $("card"), R = Math.hypot(view.w, view.h) * .66, r0 = Math.min(view.w * .33, view.h * .19), ring = $("ring"), disc = $("disc"), head = $("token");
     const hole = (r) => { $("shade").style.setProperty("--r", r + "px"); ring.style.width = ring.style.height = 2 * r + "px"; ring.style.borderWidth = Math.min(r * .19, r0 * .3) + "px"; };
     const stops = mapStops(), x = (i) => stops[i].offsetLeft + stops[i].offsetWidth / 2;
-    cutSound(); hint(""); hushLine(); pad(null); c.hidden = false; $("map").hidden = !map; hole(R); disc.style.opacity = 0; disc.style.width = disc.style.height = 2 * r0 + "px";
+    cutSound(); hint(""); hushLine(); pad(null); trip(null); sides(null); hand(null); $("bat").hidden = true; $("pops").textContent = ""; c.hidden = false; $("map").hidden = !map; hole(R); disc.style.opacity = 0; disc.style.width = disc.style.height = 2 * r0 + "px";
     $("cardimg").style.backgroundImage = img.startsWith("data:") ? `url(${img})` : `url(img/${img})`; $("cardtitle").textContent = title; $("cardtext").textContent = text || "";
     head.src = `img/${HEADS[Math.round(beard.stage)]}`; head.style.transition = "none"; head.style.transform = `translateX(${x(from)}px)`; stops.forEach((li, i) => li.classList.toggle("done", i < from || i < to));
     hiss(.5, { f: 300, to: 1500, v: .12 }); await tween(.62, (k) => { hole(lerp(R, r0, k)); disc.style.opacity = clamp((k - .5) * 2); }); if (current) current.tick = () => {};
-    c.classList.add("in"); void head.offsetWidth; head.style.transition = "transform 1.1s .35s cubic-bezier(.5,0,.2,1)"; head.style.transform = `translateX(${x(to)}px)`; await wait(.1); const t0 = clock;
+    c.classList.add("in"); void head.offsetWidth; head.style.transition = "transform 1.1s .35s cubic-bezier(.5,0,.2,1)"; head.style.transform = `translateX(${x(to)}px)`; await wait(.1); const t0 = clock; let hurry = false; c.onclick = () => { hurry = clock - t0 > .7; };
     return async () => {
-        await wait(Math.max(.15, secs - (clock - t0))); c.classList.remove("in"); hiss(.5, { f: 1500, to: 300, v: .12 });
+        await wait(.15); while (!hurry && clock - t0 < secs) await wait(.05); c.onclick = null; c.classList.remove("in"); hiss(.5, { f: 1500, to: 300, v: .12 });
         await tween(.7, (k) => { hole(lerp(r0, R, k * k)); disc.style.opacity = 1 - clamp(k * 2.4); }); c.hidden = true;
     };
 }
-export function renameStop(i, was, now) { mapStops()[i].innerHTML = `<s>${was}</s> ${now}`; }
+export function renameStop(i, name) { mapStops()[i].textContent = name; }
 
 // The thumb pad on the lawn: shows what your finger should be doing without any reading.
 export function pad(state, held) {
@@ -543,14 +582,17 @@ export const onTap = (f) => { taps.add(f); return () => taps.delete(f); };
 export const onSwipe = (f) => { swipes.add(f); return () => swipes.delete(f); };
 let start = null;
 canvas.addEventListener("pointerdown", (e) => {
-    canvas.setPointerCapture(e.pointerId); input.down = true; input.x = e.clientX; input.y = e.clientY; start = { x: e.clientX, y: e.clientY, used: false };
+    canvas.setPointerCapture(e.pointerId); input.down = true; input.x = e.clientX; input.y = e.clientY; start = { x: e.clientX, y: e.clientY, used: false, way: 0 };
     input.left = e.clientX < view.w / 2; input.right = !input.left; taps.forEach((f) => f(e.clientX, e.clientY));
 });
 canvas.addEventListener("pointermove", (e) => {
     if (!input.down) return; input.x = e.clientX; input.y = e.clientY;
-    if (start && !start.used) {
+    if (start && start.way) {
+        // Doubling back without lifting the finger is a second swipe
+        const back = (e.clientX - start.far) * -start.way; if (back < 0) start.far = e.clientX; else if (back > 34) { start.way *= -1; start.far = e.clientX; swipes.forEach((f) => f(start.way > 0 ? "right" : "left")); }
+    } else if (start && !start.used) {
         const dx = e.clientX - start.x, dy = e.clientY - start.y;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) { start.used = true; const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"); swipes.forEach((f) => f(d)); }
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) { start.used = true; const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"); if (Math.abs(dx) > Math.abs(dy)) { start.way = Math.sign(dx); start.far = e.clientX; } swipes.forEach((f) => f(d)); }
     }
 });
 const up = () => {

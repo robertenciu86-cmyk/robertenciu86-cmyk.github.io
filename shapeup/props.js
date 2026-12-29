@@ -128,10 +128,14 @@ export function shisha(colour = "#2563ff") {
 export function supercar(colour) {
     const g = new T.Group(), s = new T.Shape(); s.moveTo(-1.05, .16); s.lineTo(1.08, .16); s.quadraticCurveTo(1.14, .3, 1.0, .34); s.lineTo(.5, .44); s.lineTo(.08, .66); s.quadraticCurveTo(-.2, .7, -.45, .62); s.lineTo(-.98, .5); s.quadraticCurveTo(-1.1, .4, -1.05, .16);
     const body = new T.ExtrudeGeometry(s, { depth: .74, bevelEnabled: true, bevelSize: .055, bevelThickness: .07, bevelSegments: 4, curveSegments: 14 }); body.translate(0, 0, -.37);
-    g.add(mesh(body, new T.MeshPhysicalMaterial({ color: colour, roughness: .22, metalness: .25, clearcoat: 1, clearcoatRoughness: .03 })));
+    const paintwork = new T.MeshPhysicalMaterial({ color: colour, roughness: .26, metalness: .2, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .55 }), black = std({ color: "#08090c", roughness: .45 }), glass = new T.MeshPhysicalMaterial({ color: "#05070b", roughness: .12, clearcoat: 1, envMapIntensity: .3 }); g.add(mesh(body, paintwork));
+    // what you see coming at you: windscreen, grille, splitter, plate, mirrors and a wing
+    const screen = mesh(box(.4, .02, .66, .01), glass, .325, .612, 0, false); screen.rotation.z = -.482; g.add(screen); g.add(mesh(box(.07, .085, .5, .02), black, 1.13, .205, 0, false)); g.add(mesh(box(.16, .025, .92, .01), black, 1.12, .12, 0, false));
+    const plate = mesh(new T.PlaneGeometry(.3, .07), new T.MeshBasicMaterial({ map: paint(256, 60, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 256, 60); c.fillStyle = "#111"; c.font = '900 46px Montserrat, "Arial Black", sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(pick(["HAB 1B1", "SH15 HA", "D0 HA1", "K1 NG"]), 128, 32, 240); }) }), 1.17, .2, 0, false); plate.rotation.y = Math.PI / 2; g.add(plate);
+    for (const z of [-.5, .5]) g.add(mesh(box(.08, .06, .1, .02), paintwork, .3, .56, z, false)); for (const z of [-.3, .3]) g.add(mesh(box(.05, .2, .03, .01), black, -.94, .62, z, false)); g.add(mesh(box(.2, .03, .92, .012), black, -.96, .73, 0, false));
     const w = new T.Shape(); w.moveTo(.46, .455); w.lineTo(.08, .645); w.quadraticCurveTo(-.2, .685, -.4, .6); w.lineTo(-.36, .47); const win = new T.ExtrudeGeometry(w, { depth: .9, bevelEnabled: false }); win.translate(0, .006, -.45); g.add(mesh(win, new T.MeshPhysicalMaterial({ color: "#07080b", roughness: .05, clearcoat: 1 })));
     for (const x of [-.66, .68]) for (const z of [-.4, .4]) { g.add(mesh(new T.CylinderGeometry(.19, .19, .13, 28).rotateX(Math.PI / 2), vinyl("#0c0c0d", { roughness: .8, clearcoat: 0 }), x, .19, z)); g.add(mesh(new T.CylinderGeometry(.12, .12, .14, 10).rotateX(Math.PI / 2), chrome(), x, .19, z)); }
-    for (const z of [-.3, .3]) { g.add(mesh(box(.05, .05, .17, .02), new T.MeshBasicMaterial({ color: new T.Color("#dcebff").multiplyScalar(5) }), 1.06, .33, z, false)); const f = glow("#cfe2ff", .95, .8); f.position.set(1.16, .33, z); g.add(f); }
+    for (const z of [-.3, .3]) { g.add(mesh(box(.05, .05, .17, .02), new T.MeshBasicMaterial({ color: new T.Color("#dcebff").multiplyScalar(5) }), 1.1, .315, z * 1.06, false)); const f = glow("#cfe2ff", .8, .75); f.position.set(1.24, .32, z * 1.06); g.add(f); }
     g.rotation.y = -Math.PI / 2; const o = new T.Group(); o.add(g); return o;
 }
 

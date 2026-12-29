@@ -13,7 +13,7 @@ const tree = (() => { const t = P.treeTex().image, c = document.createElement("c
 // Runs one level behind the roundel and tidies up the previous scene.
 let at = 0;
 async function play(card, make) {
-    const lift = await E.interlude({ from: at, to: at, ...card }); at = card.to ?? at; $("board").hidden = $("route").hidden = true; E.hideButton(); await loaded; faces();
+    const lift = await E.interlude({ from: at, to: at, ...card }); at = card.to ?? at; $("board").hidden = $("route").hidden = true; E.hideButton(); await E.loading(loaded); faces();
     if (old) { E.dispose(old); old = null; } const [result, scene] = await make(lift); old = scene; return result;
 }
 // Keep trying a level until the beard stays under control.
@@ -25,20 +25,20 @@ async function cut(make) { E.cutSound(.5); faces(); const was = old; const [r, s
 let faced = false;
 const faces = () => { if (faced) return; faced = true; E.portrait("Mum", E.makeMum()); E.portrait("Barber", E.makeBarber()); E.portrait("Tourist", E.makePerson({ top: "#f3f3ef", hair: "#d9a441", skin: "#efc4a6", style: "cap" })); };
 async function catchTrain(where, card) {
-    const names = { metropolitan: "Metropolitan", jubilee: "Jubilee", circle: "Circle", hammersmith: "H&C" }, stop = where === "baker" ? 2 : 1, home = where === "baker" ? "Baker Street" : "Wembley Park"; D.preload();
+    const names = { metropolitan: "Metropolitan", jubilee: "Jubilee", circle: "Circle", hammersmith: "H&C" }, stop = where === "baker" ? 2 : 1, home = where === "baker" ? "Baker Street" : "Wembley Park"; E.loading(D.preload());
     for (let c = card; ;) {
         const t = await leg(c, (rd) => L.platform(where, rd));
-        if (t.ok) { const d = D.divert(t.line, stop === 2), dest = stop === 2 ? "Edgware Road" : "Baker Street", r = await leg({ img: t.line === "jubilee" ? "jub.jpg" : "priority.jpg", title: names[t.line], text: t.ok.length > 2 ? `${t.ok.length - 1} stops to ${t.ok[t.ok.length - 1]}` : `One stop to ${t.ok[1]}`, to: stop + 1 }, (rd) => L.ride({ ...t, divert: d }, rd)); if (r === "diverted") await cut((rd) => D.detour(home, d.who, home, rd, { ...d, dest })); return; }
+        if (t.ok) { await leg({ img: t.line === "jubilee" ? "jub.jpg" : "priority.jpg", title: names[t.line], text: t.ok.length > 2 ? `${t.ok.length - 1} stops to ${t.ok[t.ok.length - 1]}` : `One stop to ${t.ok[1]}`, to: stop + 1 }, (rd) => L.ride(t, rd)); return; }
         L.tally.hits++; E.growBeard(.12); if (beard.level >= 1) setBeard(.6);
         // Wrong train: a real set of connections takes him to Rob or Ridwan, who feed him. Then back to the same platform.
-        const who = D.next(); await play({ img: "towers.webp", title: t.to, text: t.bad[1], to: stop }, (rd) => D.detour(t.to, who, home, rd));
-        L.tally.fat = .8; c = { img: `${who}-face.webp`, title: home, text: where === "baker" ? "Rolled back. Which one goes to Edgware Road?" : "Rolled back. Which one goes to Baker Street?", to: stop };
+        const who = D.next(), fed = await play({ img: "towers.webp", title: t.to, text: t.bad[1], to: stop }, (rd) => D.detour(t.to, who, home, rd));
+        L.tally.fat = fed.fat * .8; L.tally.dodged = !fed.fat; c = { img: `${who}-face.webp`, title: home, text: `${fed.fat ? "Rolled back" : "Got away"}. Which one goes to ${where === "baker" ? "Edgware Road" : "Baker Street"}?`, to: stop };
     }
 }
 
-async function journey(from = 0) {
-    if (playing) return; playing = true; Object.assign(L.tally, { shawarmas: 0, worst: 0, razor: 0, hits: 0, fat: 0 }); L.debug.rode = false; D.shuffle(); setBeard(.3); beard.shown = beard.stage; at = Math.min(4, [0, 0, 1, 2, 3, 4, 4, 4, 4][from]); Object.assign(E.fx, { grey: 0, warm: 0, lens: 9, zoom: 0, danger: 0 });
-    if (!from) E.renameStop(0, "", "The park");
+async function journey(from = 0, kept = {}) {
+    if (playing) return; playing = true; awake(true); Object.assign(L.tally, { shawarmas: 0, worst: 0, razor: 0, hits: 0, fat: 0, dodged: false }, kept); L.debug.rode = false; D.shuffle(); setBeard(.3); beard.shown = beard.stage; at = Math.min(4, [0, 0, 1, 2, 3, 4, 4, 4, 4][from]); Object.assign(E.fx, { grey: 0, warm: 0, lens: 9, zoom: 0, danger: 0 });
+    E.renameStop(0, from ? "Front lawn" : "The park"); // it is only a park until the lights come on
     const done = $("end").hidden; setTimeout(() => { $("title").classList.add("off"); $("end").hidden = true; $("hud").style.opacity = 1; }, done ? 640 : 640);
     if (from < 1) await leg({ img: tree, title: "The park", text: "No lights. Dangerous people. The only way out.", to: 0 }, L.lawn);
     if (from < 2) await leg({ img: "towers.webp", title: "Wembley Park", text: "Reach the station. Dodge the estate agents.", to: 1 }, (rd) => L.run("park", rd));
@@ -47,8 +47,10 @@ async function journey(from = 0) {
     if (from < 5) await leg({ img: "edgware.jpg", title: "Edgware Road", text: "Grab a shawarma. Find the barbers.", to: 3 }, (rd) => L.run("edgware", rd));
     if (from < 6) { await leg({ img: "barber.jpg", title: "The barbers", text: "Top quality. Best in the world.", to: 4 }, L.chair); await cut(L.shave); }
     else if (from < 7) await leg({ img: "barber.jpg", title: "Shape up", text: "Steady hands.", to: 4 }, L.shave);
-    if (from < 8) await cut(L.party);
-    await play({ img: "h0.webp", title: "Comedy night", text: "Looking like that, he deserves a night out.", to: 4, map: false }, L.gig);
+    L.tally.fat = 0; let to = "show"; if (from < 8) { E.loading(D.preload()); to = await cut((rd) => L.party(rd, D.unmet())); }
+    // Anyone he has not met by now gets a visit, if you like. How that goes decides how he turns up to the show.
+    while (to !== "show") { const who = to, H = D.host(who), v = await play({ img: `${who}-face.webp`, title: H.place, text: `Popping in on ${H.name}. Just for a minute.`, to: 4, map: false }, (rd) => D.detour("Edgware Road", who, "", rd, { fat: L.tally.fat })); L.tally.fat = v.fat; to = v.to; }
+    await play({ img: "h0.webp", title: "Comedy night", text: L.tally.fat ? "Sharp line. Very full. Straight on stage." : "Looking like that, he deserves a night out.", to: 4, map: false }, L.gig);
     finish();
 }
 
@@ -66,19 +68,29 @@ async function upcoming() {
     } catch (e) { /* the link to all shows is still there */ }
 }
 
+// Remembered on this phone only: best score and whether the sound is off
+const recall = (k) => { try { return localStorage.getItem("shapeup." + k); } catch (e) { return null; } }, keep = (k, v) => { try { localStorage.setItem("shapeup." + k, v); } catch (e) { /* private browsing */ } };
+// Some scenes go a while without a touch, so stop the screen dimming until the end.
+let lock = null, wanted = false;
+async function awake(on) { wanted = on; try { if (on && navigator.wakeLock && !document.hidden) { const l = await navigator.wakeLock.request("screen"); if (wanted) lock = l; else l.release(); } else if (!on && lock) { lock.release(); lock = null; } } catch (e) { /* battery saver says no */ } }
+document.addEventListener("visibilitychange", () => { if (wanted && !document.hidden) awake(true); });
+
 function finish() {
-    playing = false; const score = Math.max(1, Math.round(L.tally.razor * .8 + Math.max(0, 20 - L.tally.hits * 2))); $("score").textContent = `Shape up: ${score}% sharp.`;
-    E.hushLine(); upcoming(); $("end").hidden = false; $("end").scrollTop = 0;
+    playing = false; awake(false); const score = Math.max(1, Math.round(L.tally.razor * .8 + Math.max(0, 20 - L.tally.hits * 2))), was = +recall("best") || 0, n = L.tally.shawarmas, list = $("score"); if (score > was) keep("best", score);
+    list.innerHTML = ""; [["0% sharp"], ...(L.tally.fat ? [[`${Math.round(58 + L.tally.fat * 214)} kg`]] : []), ...(n ? [[`${n} shawarma${n > 1 ? "s" : ""}`]] : []), ...(was ? [score > was ? ["New best", "best"] : [`Your best: ${was}%`]] : [])].forEach(([text, c]) => { const li = document.createElement("li"); li.textContent = text; if (c) li.className = c; list.append(li); });
+    E.tween(1.1, (k) => { list.firstChild.textContent = `${Math.round(score * k)}% sharp`; });
+    E.hushLine(); upcoming(); $("end").querySelector("h2").textContent = L.tally.fat ? "Fresh trim, two seats" : "Fresh trim, front row"; $("end").hidden = false; $("end").scrollTop = 0;
     $("share").onclick = async () => { const text = `I got Sammer a ${score}% sharp shape up on Edgware Road.`, url = location.origin + location.pathname; try { if (navigator.share) await navigator.share({ title: "Sammer's Shape Up", text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); $("share").textContent = "Copied"; } } catch (e) { /* share sheet closed */ } };
 }
 
 $("hud").style.opacity = 0; setBeard(.3);
 $("go").onclick = () => { E.audioStart(); if (window.speechSynthesis) speechSynthesis.getVoices(); journey(); };
 $("again").onclick = () => { E.audioStart(); journey(); };
-$("mute").onclick = () => { const m = $("mute").getAttribute("aria-pressed") !== "true"; $("mute").setAttribute("aria-pressed", String(m)); E.setMuted(m); };
+const mute = (m) => { $("mute").setAttribute("aria-pressed", String(m)); E.setMuted(m); keep("muted", m ? 1 : 0); };
+$("mute").onclick = () => mute($("mute").getAttribute("aria-pressed") !== "true"); if (recall("muted") === "1") mute(true);
 // #leg=3 starts part-way through, for testing.
 const jump = /leg=(\d)/.exec(location.hash); window.shapeup = { E, L, D, journey };
 // #detour=Uxbridge-dag goes straight to a wrong train.
-const lost = /detour=(\w+)-(dag|tot)/.exec(location.hash); if (lost) { $("title").classList.add("off"); $("hud").style.opacity = 1; E.audioStart(); playing = true; play({ img: "towers.webp", title: lost[1], text: "Wrong train." }, (rd) => D.detour(lost[1], lost[2], "Wembley Park", rd)).then(() => { playing = false; L.tally.fat = .8; journey(2); }); }
+const lost = /detour=(\w+)-(dag|tot)/.exec(location.hash); if (lost) { $("title").classList.add("off"); $("hud").style.opacity = 1; E.audioStart(); playing = true; play({ img: "towers.webp", title: lost[1], text: "Wrong train." }, (rd) => D.detour(lost[1], lost[2], "Wembley Park", rd)).then((v) => { playing = false; journey(2, { fat: v.fat * .8, dodged: !v.fat }); }); }
 if (jump) { E.audioStart(); journey(+jump[1]); }
 hairyTitle($("logo"), () => !$("title").classList.contains("off"));
